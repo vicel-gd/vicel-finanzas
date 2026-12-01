@@ -1137,3 +1137,61 @@
       .enterprise-detail .card-body { padding: 16px 20px; }
       .enterprise-detail .card-header { padding: 14px 20px; }
     }
+
+    /* ================== BOTÓN ACCESO EMPRENDIMIENTOS ================== */
+    .btn-enterprises-toggle {
+      background: var(--color-naranja); border: none; color: #fff;
+      border-radius: 60px; padding: 10px 20px; font-weight: 700; font-size: 14px;
+      display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+      transition: 0.2s; margin-left: 16px;
+    }
+    .btn-enterprises-toggle:hover { background: var(--color-naranja-hover); }
+    .btn-enterprises-toggle i { font-size: 16px; }
+
+    /* ================== VISTA PANTALLA COMPLETA EMPRENDIMIENTOS ================== */
+    .enterprises-full-view {
+      padding: 0;
+    }
+    .enterprises-full-header {
+      background: var(--color-oscuro);
+      padding: 30px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+      border-bottom: 2px solid rgba(255,255,255,0.05);
+    }
+    .enterprises-full-header .page-title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #fff;
+    }
+    .btn-back-finanzas {
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
+      color: #fff; border-radius: 60px; padding: 10px 24px; font-weight: 700;
+      font-size: 14px; display: inline-flex; align-items: center; gap: 8px;
+      cursor: pointer; transition: 0.2s;
+    }
+    .btn-back-finanzas:hover {
+      background: rgba(255,255,255,0.15); border-color: var(--color-naranja);
+    }
+    .btn-back-finanzas i { font-size: 16px; }
+
+    #enterprisesListFull { padding: 30px 40px; }
+    #enterpriseDetailFull { padding: 0 40px 40px 40px; }
+
+    @media (max-width: 992px) {
+      .enterprises-full-header { padding: 20px; flex-direction: column; align-items: flex-start; }
+      #enterprisesListFull { padding: 20px; }
+      #enterpriseDetailFull { padding: 0 20px 40px 20px; }
+    }
+    @media (max-width: 576px) {
+      .enterprises-full-header { padding: 16px; }
+      .enterprises-full-header .page-title { font-size: 22px; }
+      #enterprisesListFull { padding: 15px; }
+      #enterpriseDetailFull { padding: 0 15px 30px 15px; }
+    }

@@ -63,7 +63,6 @@
       <button class="nav-item" data-tab="goals"><i class="bi bi-bullseye"></i> Metas</button>
       <button class="nav-item" data-tab="stats"><i class="bi bi-bar-chart-line"></i> Estadísticas</button>
       <button class="nav-item" data-tab="categories"><i class="bi bi-tags"></i> Categorías</button>
-      <button class="nav-item" data-tab="enterprises"><i class="bi bi-shop"></i> Emprendimientos</button>
       <button class="nav-item" data-tab="settings"><i class="bi bi-gear"></i> Configuración</button>
     </nav>
     <div class="logout-container" id="logoutContainer" style="display:none;">
@@ -73,6 +72,7 @@
 
   <main class="main" id="mainContent" style="display:none;">
     <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú"><i class="bi bi-list"></i></button>
+    <button class="btn-enterprises-toggle" onclick="toggleEnterprisesView()" title="Ir a Emprendimientos"><i class="bi bi-shop"></i> Emprendimientos</button>
 
     <div id="tab-dashboard" class="tab-content active">
       <h1 class="page-title">RESUMEN</h1>
@@ -389,6 +389,16 @@
           </div>
         </div>
       </div>
+    </div>
+
+    <div id="tab-enterprises-full" class="tab-content enterprises-full-view">
+      <div class="enterprises-full-header">
+        <button class="btn-back-finanzas" onclick="toggleEnterprisesView()"><i class="bi bi-arrow-left"></i> Volver a Finanzas</button>
+        <h1 class="page-title">EMPRENDIMIENTOS</h1>
+        <button class="btn-primary-custom" onclick="openEnterpriseForm()"><i class="bi bi-plus-lg"></i> Nuevo emprendimiento</button>
+      </div>
+      <div id="enterprisesListFull" class="row g-3"></div>
+      <div id="enterpriseDetailFull" class="mt-4"></div>
     </div>
 
   </main>
