@@ -3070,7 +3070,7 @@
       }
 
       bootstrap.Modal.getInstance(document.getElementById('enterpriseModal')).hide();
-      await refreshEnterprisesFull();
+      await refreshEnterprisesSelector();
       await refreshDashboard();
       showToast('success');
       scheduleSync();
@@ -3080,7 +3080,7 @@
       if (!confirm('¿Eliminar este emprendimiento? Se borrarán también sus deudores registrados.')) return;
       await db.enterprises.delete(id);
       await db.enterprise_debtors.where('enterpriseId').equals(id).delete();
-      await refreshEnterprisesFull();
+      await refreshEnterprisesSelector();
       await refreshDashboard();
       showToast('success');
       scheduleSync();
@@ -3166,87 +3166,159 @@
     }
 
     /* ================== VISTA PANTALLA COMPLETA: EMPRENDIMIENTOS ================== */
-    async function toggleEnterprisesView() {
-      const isFull = document.getElementById('tab-enterprises-full').classList.contains('active');
-      document.querySelectorAll('.main > .tab-content').forEach(el => el.classList.remove('active'));
-      if (isFull) {
-        document.getElementById('tab-dashboard').classList.add('active');
-        await refreshDashboard();
-      } else {
-        document.getElementById('tab-enterprises-full').classList.add('active');
-        await refreshEnterprisesFull();
-      }
-    }
+    /* ================== EMPRENDIMIENTOS - SUBSECCIONES INTERNAS ================== */
 
-    async function refreshEnterprisesFull() {
-      const list = document.getElementById('enterprisesListFull');
-      const detail = document.getElementById('enterpriseDetailFull');
-      if (!list) return;
+    async function refreshEnterprisesSelector() {
+      const select = document.getElementById('enterpriseSelector');
+      const emptyState = document.getElementById('enterprisesEmptyState');
+      const content = document.getElementById('enterprisesContent');
+      if (!select) return;
       const enterprises = await db.enterprises.toArray();
-      list.innerHTML = '';
+      select.innerHTML = '<option value="">Seleccionar negocio...</option>';
       if (enterprises.length === 0) {
-        list.innerHTML = '<div class="text-muted text-center py-5">No hay emprendimientos creados. Haz clic en "Nuevo emprendimiento" para empezar.</div>';
-        if (detail) detail.innerHTML = '';
+        if (emptyState) emptyState.style.display = 'block';
+        if (content) content.style.display = 'none';
         return;
       }
+      if (emptyState) emptyState.style.display = 'none';
+      if (content) content.style.display = 'block';
       enterprises.forEach(emp => {
-        const card = document.createElement('div');
-        card.className = 'enterprise-card';
-        card.innerHTML = `
-          <div class="enterprise-header">
-            <div class="enterprise-who">
-              <div class="enterprise-name">${escapeHtml(emp.nombre)}</div>
-              ${emp.producto ? `<span style="background: rgba(0,0,0,0.05); border-radius: 30px; padding: 2px 12px; font-size: 12px; font-weight: 600; text-transform: uppercase; color: var(--color-naranja);">${escapeHtml(emp.producto)}</span>` : ''}
-            </div>
-            <div class="actions">
-              <button class="btn-debtor-action secondary" onclick="event.stopPropagation(); openEnterpriseForm(${emp.id})" title="Editar" style="padding: 4px 10px;"><i class="bi bi-pencil"></i></button>
-              <button class="btn-debtor-action danger" onclick="event.stopPropagation(); deleteEnterprise(${emp.id})" title="Eliminar" style="padding: 4px 10px;"><i class="bi bi-trash"></i></button>
-            </div>
-          </div>
-          <div class="enterprise-stats">
-            <div class="stat-item">
-              <div class="stat-label">unidades/lote</div>
-              <div class="stat-value">${emp.cantidadLote || 0}</div>
-            </div>
-            <div class="stat-item">
-              <div class="stat-label">costo unitario</div>
-              <div class="stat-value">$${parseFloat(emp.costoUnitarioDolar || 0).toFixed(2)}</div>
-            </div>
-            <div class="stat-item">
-              <div class="stat-label">precio venta</div>
-              <div class="stat-value">Bs ${parseFloat(emp.precioVentaBs || 0).toLocaleString('es-VE', {minimumFractionDigits:2})}</div>
-            </div>
-            <div class="stat-item">
-              <div class="stat-label">BCV</div>
-              <div class="stat-value">${parseFloat(emp.tasaBcv || 0).toLocaleString('es-VE', {minimumFractionDigits:2})}</div>
-            </div>
-          </div>
-        `;
-        card.onclick = () => openEnterpriseDetailFull(emp.id);
-        list.appendChild(card);
+        const opt = document.createElement('option');
+        opt.value = emp.id;
+        opt.textContent = emp.nombre;
+        select.appendChild(opt);
       });
     }
 
-    async function openEnterpriseDetailFull(enterpriseId) {
+    async function loadEnterpriseDetail() {
+      const select = document.getElementById('enterpriseSelector');
+      if (!select || !select.value) return;
+      const enterpriseId = parseInt(select.value);
+      await switchEnterpriseSubtab('resumen', null, enterpriseId);
+    }
+
+    async function switchEnterpriseSubtab(subtab, btn, enterpriseId = null) {
+      // Cambiar pestaña activa
+      document.querySelectorAll('.subtab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+
+      document.querySelectorAll('.subtab-pane').forEach(p => p.classList.remove('active'));
+      const pane = document.getElementById(`ent-pane-${subtab}`);
+      if (pane) pane.classList.add('active');
+
+      // Si no hay empresa seleccionada, usar el selector
+      if (!enterpriseId) {
+        const select = document.getElementById('enterpriseSelector');
+        if (!select || !select.value) return;
+        enterpriseId = parseInt(select.value);
+      }
+
       const emp = await db.enterprises.get(enterpriseId);
       if (!emp) return;
+
+      if (subtab === 'resumen') {
+        renderEnterpriseResumen(emp);
+      } else if (subtab === 'deudores') {
+        renderEnterpriseDeudores(enterpriseId);
+      } else if (subtab === 'estadisticas') {
+        renderEnterpriseEstadisticas(enterpriseId);
+      } else if (subtab === 'configuracion') {
+        renderEnterpriseConfiguracion(enterpriseId);
+      }
+    }
+
+    function renderEnterpriseResumen(emp) {
+      const pane = document.getElementById('ent-pane-resumen');
+      if (!pane) return;
+      const r = calcularEmprendimiento(emp);
+      const alertaClase = r.margenCosto >= (emp.margenObjetivo || 30) ? 'sana' :
+        r.margenCosto >= (emp.umbralAlerta || 20) ? 'atencion' : 'peligro';
+      const alertaTexto = r.margenCosto >= (emp.margenObjetivo || 30) ? 'Zona sana' :
+        r.margenCosto >= (emp.umbralAlerta || 20) ? 'Atención: margen bajo' : 'Peligro: margen bajo del umbral';
+
+      pane.innerHTML = `
+        <div class="enterprise-alert ${alertaClase}">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.8;">Estado del margen</div>
+              <div style="font-weight: 700; margin-top: 2px;">${alertaTexto}</div>
+            </div>
+            <div style="text-align: right;">
+              <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.8;">Margen sobre costo</div>
+              <div style="font-weight: 800; font-size: 16px; margin-top: 2px;">${r.margenCosto.toFixed(2)}%</div>
+            </div>
+          </div>
+          <div style="margin-top: 8px; font-size: 13px; opacity: 0.85;">Margen bruto sobre venta: <strong>${r.margenBruto.toFixed(2)}%</strong></div>
+        </div>
+
+        <div class="ent-resumen-grid">
+          <div class="ent-stat-card">
+            <div class="stat-title">Costo unitario</div>
+            <div class="stat-value">Bs ${r.costoUnitarioBs.toLocaleString('es-VE', {minimumFractionDigits:2})}</div>
+            <div class="stat-sub">${r.costoUnitarioDolar.toFixed(2)} $</div>
+          </div>
+          <div class="ent-stat-card">
+            <div class="stat-title">Costo total lote</div>
+            <div class="stat-value">Bs ${r.costoTotalBs.toLocaleString('es-VE', {minimumFractionDigits:2})}</div>
+            <div class="stat-sub">${r.costoTotalDolar.toFixed(2)} $</div>
+          </div>
+          <div class="ent-stat-card">
+            <div class="stat-title">Ingreso total</div>
+            <div class="stat-value">Bs ${r.ingresoTotalBs.toLocaleString('es-VE', {minimumFractionDigits:2})}</div>
+            <div class="stat-sub">${r.ingresoTotalDolar.toFixed(2)} $</div>
+          </div>
+          <div class="ent-stat-card">
+            <div class="stat-title">Ganancia total</div>
+            <div class="stat-value">Bs ${r.gananciaTotalBs.toLocaleString('es-VE', {minimumFractionDigits:2})}</div>
+            <div class="stat-sub">${r.gananciaUnitariaBs.toLocaleString('es-VE', {minimumFractionDigits:2})} / unidad</div>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+          <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--color-naranja); letter-spacing: 1px; margin-bottom: 8px;">Punto de equilibrio</div>
+          <div style="display: flex; justify-content: space-between; align-items: center; background: #fffdf6; border: 1px solid rgba(0,0,0,0.06); border-radius: 20px; padding: 12px 18px;">
+            <span style="font-weight: 700; color: var(--color-oscuro);">${r.puntoEquilibrioUnidades} unidades</span>
+            <span style="font-weight: 800; color: var(--color-oscuro);">Bs ${r.puntoEquilibrioBs.toLocaleString('es-VE', {minimumFractionDigits:2})}</span>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 30px;">
+          <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--color-naranja); letter-spacing: 1px; margin-bottom: 8px;">Precio sugerido según BCV y margen objetivo</div>
+          <div style="display: flex; justify-content: space-between; align-items: center; background: #fffdf6; border: 1px solid rgba(0,0,0,0.06); border-radius: 20px; padding: 12px 18px;">
+            <span style="font-weight: 700; color: var(--color-oscuro);">Bs ${r.precioSugeridoBs.toLocaleString('es-VE', {minimumFractionDigits:2})}</span>
+            <span style="font-weight: 800; color: var(--color-oscuro);">Con redondeo: Bs ${r.precioSugeridoRedondeado.toLocaleString('es-VE', {minimumFractionDigits:2})}</span>
+          </div>
+          <div class="form-check form-switch mt-3">
+            <input class="form-check-input" type="checkbox" id="entRound${emp.id}" ${emp.redondeoComercial ? 'checked' : ''} onchange="toggleRound(${emp.id}, this.checked)">
+            <label class="form-check-label" for="entRound${emp.id}" style="font-weight: 500;">Aplicar redondeo comercial al precio sugerido</label>
+          </div>
+        </div>
+
+        <div class="ent-deudores-header">
+          <h3 style="margin:0; font-size: 18px; font-weight: 700; text-transform: uppercase; color: var(--color-naranja);">Deudores recientes</h3>
+          <button class="btn-primary-custom" onclick="openEnterpriseForm(${emp.id})" style="padding: 8px 16px; font-size: 13px;"><i class="bi bi-pencil"></i> Editar negocio</button>
+        </div>
+        <div id="ent-deudores-list-${emp.id}"></div>
+      `;
+      // Cargar deudores en el resumen también
+      renderEnterpriseDeudoresList(emp.id, document.getElementById(`ent-deudores-list-${emp.id}`));
+    }
+
+    async function renderEnterpriseDeudores(enterpriseId) {
+      const pane = document.getElementById('ent-pane-deudores');
+      if (!pane) return;
       const debtors = await db.enterprise_debtors.where('enterpriseId').equals(enterpriseId).toArray();
-      const detail = document.getElementById('enterpriseDetailFull');
-      if (!detail) return;
 
-      const resultado = calcularEmprendimiento(emp);
-      const alertaClase = resultado.margenCosto >= (emp.margenObjetivo || 30) ? 'sana' :
-        resultado.margenCosto >= (emp.umbralAlerta || 20) ? 'atencion' : 'peligro';
-      const alertaTexto = resultado.margenCosto >= (emp.margenObjetivo || 30) ? 'Zona sana' :
-        resultado.margenCosto >= (emp.umbralAlerta || 20) ? 'Atención: margen bajo' : 'Peligro: margen bajo del umbral';
+      let totalPendiente = 0;
+      debtors.forEach(d => { if (!d.pagado) totalPendiente += d.totalAPagar || 0; });
 
-      let deudoresHtml = '';
+      let tablaHtml = '';
       if (debtors.length === 0) {
-        deudoresHtml = '<div class="text-muted small text-center py-3">No hay deudores registrados.</div>';
+        tablaHtml = '<div class="text-muted small text-center py-4">No hay deudores registrados.</div>';
       } else {
-        deudoresHtml = '<table class="debtor-table"><thead><tr><th>Persona</th><th>Cantidad</th><th>Total a pagar</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>';
+        tablaHtml = '<table class="debtor-table"><thead><tr><th>Persona</th><th>Cantidad</th><th>Total a pagar</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>';
         debtors.forEach(d => {
-          deudoresHtml += `<tr>
+          tablaHtml += `<tr>
             <td>${escapeHtml(d.nombrePersona)}</td>
             <td>${d.cantidadProductos}</td>
             <td>Bs ${parseFloat(d.totalAPagar || 0).toLocaleString('es-VE', {minimumFractionDigits:2})}</td>
@@ -3257,94 +3329,142 @@
             </td>
           </tr>`;
         });
-        deudoresHtml += '</tbody></table>';
+        tablaHtml += '</tbody></table>';
       }
 
-      detail.innerHTML = `
-        <div class="enterprise-detail">
-          <div class="card-header">
-            <div class="d-flex justify-content-between align-items-center">
-              <h5 class="mb-0" style="font-size: 20px; font-weight: 700; text-transform: uppercase; color: var(--color-oscuro);">${escapeHtml(emp.nombre)}</h5>
-              <button class="btn-debtor-action secondary" onclick="event.stopPropagation(); openEnterpriseForm(${emp.id})" style="padding: 6px 14px; font-size: 13px;"><i class="bi bi-pencil"></i> Editar</button>
+      pane.innerHTML = `
+        <div class="ent-deudores-header">
+          <h3 style="margin:0; font-size: 18px; font-weight: 700; text-transform: uppercase; color: var(--color-naranja);">Registro de deudores</h3>
+          <span style="font-weight: 800; font-size: 16px; color: var(--color-oscuro);">Total pendiente: <span style="color: ${totalPendiente > 0 ? 'var(--color-negativo)' : '#155724'};">Bs ${totalPendiente.toLocaleString('es-VE', {minimumFractionDigits:2})}</span></span>
+        </div>
+        <div class="ent-deudor-form">
+          <input type="text" id="entDebtorName${enterpriseId}" class="form-control" placeholder="Nombre de la persona">
+          <input type="number" id="entDebtorQty${enterpriseId}" class="form-control" placeholder="Cantidad" step="1" min="0">
+          <input type="number" id="entDebtorTotal${enterpriseId}" class="form-control" placeholder="Total Bs" step="0.01" min="0">
+          <button class="btn-primary-custom" onclick="event.stopPropagation(); saveDebtor(${enterpriseId})"><i class="bi bi-plus-lg"></i></button>
+        </div>
+        ${tablaHtml}
+      `;
+    }
+
+    async function renderEnterpriseDeudoresList(enterpriseId, container) {
+      if (!container) return;
+      const debtors = await db.enterprise_debtors.where('enterpriseId').equals(enterpriseId).toArray();
+      const pendientes = debtors.filter(d => !d.pagado);
+      if (pendientes.length === 0) {
+        container.innerHTML = '<div class="text-muted small text-center py-3">Sin deudas pendientes.</div>';
+        return;
+      }
+      let html = '<div style="display:flex; flex-direction:column; gap:8px;">';
+      pendientes.forEach(d => {
+        html += `<div style="background:#fffdf6; border:1px solid rgba(0,0,0,0.06); border-radius:16px; padding:10px 16px; display:flex; justify-content:space-between; align-items:center;">
+          <div style="display:flex; flex-direction:column;">
+            <div style="font-weight:700; color:var(--color-oscuro);">${escapeHtml(d.nombrePersona)}</div>
+            <div style="font-size:12px; color:#6c6b5e;">${d.cantidadProductos} producto(s)</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-weight:800; color:var(--color-oscuro);">Bs ${parseFloat(d.totalAPagar || 0).toLocaleString('es-VE', {minimumFractionDigits:2})}</div>
+            <button class="btn-debtor-action success" style="margin-top:4px; padding:4px 10px; font-size:13px;" onclick="event.stopPropagation(); markDebtorPaid(${d.id}, true)">Marcar pagado</button>
+          </div>
+        </div>`;
+      });
+      html += '</div>';
+      container.innerHTML = html;
+    }
+
+    async function renderEnterpriseEstadisticas(enterpriseId) {
+      const pane = document.getElementById('ent-pane-estadisticas');
+      if (!pane) return;
+      const emp = await db.enterprises.get(enterpriseId);
+      if (!emp) return;
+      const r = calcularEmprendimiento(emp);
+      const debtors = await db.enterprise_debtors.where('enterpriseId').equals(enterpriseId).toArray();
+      const totalPendiente = debtors.filter(d => !d.pagado).reduce((sum, d) => sum + (d.totalAPagar || 0), 0);
+
+      pane.innerHTML = `
+        <div class="ent-stats-chart">
+          <h3>Resumen financiero</h3>
+          <div class="ent-resumen-grid" style="margin-bottom:0;">
+            <div class="ent-stat-card">
+              <div class="stat-title">Ganancia total</div>
+              <div class="stat-value">Bs ${r.gananciaTotalBs.toLocaleString('es-VE', {minimumFractionDigits:2})}</div>
+            </div>
+            <div class="ent-stat-card">
+              <div class="stat-title">Costo total</div>
+              <div class="stat-value">Bs ${r.costoTotalBs.toLocaleString('es-VE', {minimumFractionDigits:2})}</div>
+            </div>
+            <div class="ent-stat-card">
+              <div class="stat-title">Ingreso total</div>
+              <div class="stat-value">Bs ${r.ingresoTotalBs.toLocaleString('es-VE', {minimumFractionDigits:2})}</div>
+            </div>
+            <div class="ent-stat-card">
+              <div class="stat-title">Por cobrar</div>
+              <div class="stat-value">Bs ${totalPendiente.toLocaleString('es-VE', {minimumFractionDigits:2})}</div>
             </div>
           </div>
-          <div class="card-body">
-            <div class="enterprise-alert ${alertaClase}">
-              <div style="display: flex; justify-content: space-between; align-items: center;">
-                <div>
-                  <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.8;">Estado del margen</div>
-                  <div style="font-weight: 700; margin-top: 2px;">${alertaTexto}</div>
-                </div>
-                <div style="text-align: right;">
-                  <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.8;">Margen sobre costo</div>
-                  <div style="font-weight: 800; font-size: 16px; margin-top: 2px;">${resultado.margenCosto.toFixed(2)}%</div>
-                </div>
-              </div>
-              <div style="margin-top: 8px; font-size: 13px; opacity: 0.85;">Margen bruto sobre venta: <strong>${resultado.margenBruto.toFixed(2)}%</strong></div>
+          <div style="margin-top:24px;">
+            <div style="font-size:12px; font-weight:700; text-transform:uppercase; color:var(--color-naranja); letter-spacing:1px; margin-bottom:8px;">Margen de ganancia</div>
+            <div style="background:#fffdf6; border:1px solid rgba(0,0,0,0.06); border-radius:20px; padding:12px 18px; display:flex; justify-content:space-between;">
+              <span>Sobre costo</span>
+              <span style="font-weight:800; color:var(--color-oscuro);">${r.margenCosto.toFixed(2)}%</span>
             </div>
-
-            <div class="enterprise-grid">
-              <div class="enterprise-stat-card">
-                <div class="stat-title">Costo unitario</div>
-                <div class="stat-value">Bs ${resultado.costoUnitarioBs.toLocaleString('es-VE', {minimumFractionDigits:2})}</div>
-                <div style="font-size: 12px; color: #6c6b5e;">${resultado.costoUnitarioDolar.toFixed(2)} $</div>
-              </div>
-              <div class="enterprise-stat-card">
-                <div class="stat-title">Costo total lote</div>
-                <div class="stat-value">Bs ${resultado.costoTotalBs.toLocaleString('es-VE', {minimumFractionDigits:2})}</div>
-                <div style="font-size: 12px; color: #6c6b5e;">${resultado.costoTotalDolar.toFixed(2)} $</div>
-              </div>
-              <div class="enterprise-stat-card">
-                <div class="stat-title">Ingreso total</div>
-                <div class="stat-value">Bs ${resultado.ingresoTotalBs.toLocaleString('es-VE', {minimumFractionDigits:2})}</div>
-                <div style="font-size: 12px; color: #6c6b5e;">${resultado.ingresoTotalDolar.toFixed(2)} $</div>
-              </div>
-              <div class="enterprise-stat-card">
-                <div class="stat-title">Ganancia total</div>
-                <div class="stat-value">Bs ${resultado.gananciaTotalBs.toLocaleString('es-VE', {minimumFractionDigits:2})}</div>
-                <div style="font-size: 12px; color: #6c6b5e;">${resultado.gananciaUnitariaBs.toLocaleString('es-VE', {minimumFractionDigits:2})} / unidad</div>
-              </div>
-            </div>
-
-            <div style="margin-bottom: 20px;">
-              <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--color-naranja); letter-spacing: 1px; margin-bottom: 8px;">Punto de equilibrio</div>
-              <div style="display: flex; justify-content: space-between; align-items: center; background: #fffdf6; border: 1px solid rgba(0,0,0,0.06); border-radius: 20px; padding: 12px 18px;">
-                <span style="font-weight: 700; color: var(--color-oscuro);">${resultado.puntoEquilibrioUnidades} unidades</span>
-                <span style="font-weight: 800; color: var(--color-oscuro);">Bs ${resultado.puntoEquilibrioBs.toLocaleString('es-VE', {minimumFractionDigits:2})}</span>
-              </div>
-            </div>
-
-            <div style="margin-bottom: 20px;">
-              <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--color-naranja); letter-spacing: 1px; margin-bottom: 8px;">Precio sugerido según BCV y margen objetivo</div>
-              <div style="display: flex; justify-content: space-between; align-items: center; background: #fffdf6; border: 1px solid rgba(0,0,0,0.06); border-radius: 20px; padding: 12px 18px;">
-                <span style="font-weight: 700; color: var(--color-oscuro);">Bs ${resultado.precioSugeridoBs.toLocaleString('es-VE', {minimumFractionDigits:2})}</span>
-                <span style="font-weight: 800; color: var(--color-oscuro);">Con redondeo: Bs ${resultado.precioSugeridoRedondeado.toLocaleString('es-VE', {minimumFractionDigits:2})}</span>
-              </div>
-              <div class="form-check form-switch mt-3">
-                <input class="form-check-input" type="checkbox" id="toggleRoundFull${emp.id}" ${emp.redondeoComercial ? 'checked' : ''} onchange="toggleRound(${emp.id}, this.checked)">
-                <label class="form-check-label" for="toggleRoundFull${emp.id}" style="font-weight: 500;">Aplicar redondeo comercial al precio sugerido</label>
-              </div>
-            </div>
-
-            <div class="debtor-section">
-              <h6>Personas con pago pendiente</h6>
-              <div class="debtor-input-row">
-                <input type="text" id="debtorNameFull${emp.id}" class="form-control" placeholder="Nombre de la persona">
-                <input type="number" id="debtorQtyFull${emp.id}" class="form-control" placeholder="Cantidad" step="1" min="0">
-                <input type="number" id="debtorTotalFull${emp.id}" class="form-control" placeholder="Total Bs" step="0.01" min="0">
-                <button class="btn-primary-custom" onclick="event.stopPropagation(); saveDebtorFull(${emp.id})" style="padding: 10px 18px; font-size: 14px;"><i class="bi bi-plus-lg"></i></button>
-              </div>
-              ${deudoresHtml}
+            <div style="background:#fffdf6; border:1px solid rgba(0,0,0,0.06); border-radius:20px; padding:12px 18px; display:flex; justify-content:space-between; margin-top:8px;">
+              <span>Sobre venta</span>
+              <span style="font-weight:800; color:var(--color-oscuro);">${r.margenBruto.toFixed(2)}%</span>
             </div>
           </div>
         </div>
       `;
     }
 
-    async function saveDebtorFull(enterpriseId) {
-      const nombre = document.getElementById(`debtorNameFull${enterpriseId}`).value.trim();
-      const cantidad = document.getElementById(`debtorQtyFull${enterpriseId}`).value;
-      const total = document.getElementById(`debtorTotalFull${enterpriseId}`).value;
+    async function renderEnterpriseConfiguracion(enterpriseId) {
+      const pane = document.getElementById('ent-pane-configuracion');
+      if (!pane) return;
+      const emp = await db.enterprises.get(enterpriseId);
+      if (!emp) return;
+
+      pane.innerHTML = `
+        <div class="ent-config-card">
+          <h5>Datos del emprendimiento</h5>
+          <div class="ent-config-row">
+            <div><span style="font-weight:600;">Nombre:</span> ${escapeHtml(emp.nombre)}</div>
+          </div>
+          <div class="ent-config-row">
+            <div><span style="font-weight:600;">Producto:</span> ${escapeHtml(emp.producto || '—')}</div>
+          </div>
+          <div class="ent-config-row">
+            <div><span style="font-weight:600;">Unidades por lote:</span> ${emp.cantidadLote || 0}</div>
+          </div>
+          <div class="ent-config-row">
+            <div><span style="font-weight:600;">Costo unitario:</span> $${parseFloat(emp.costoUnitarioDolar || 0).toFixed(2)}</div>
+          </div>
+          <div class="ent-config-row">
+            <div><span style="font-weight:600;">Precio de venta:</span> Bs ${parseFloat(emp.precioVentaBs || 0).toLocaleString('es-VE', {minimumFractionDigits:2})}</div>
+          </div>
+          <div class="ent-config-row">
+            <div><span style="font-weight:600;">Tasa BCV:</span> ${parseFloat(emp.tasaBcv || 0).toLocaleString('es-VE', {minimumFractionDigits:2})}</div>
+          </div>
+          <div class="ent-config-row">
+            <div><span style="font-weight:600;">Margen objetivo:</span> ${parseFloat(emp.margenObjetivo || 30)}%</div>
+          </div>
+          <div class="ent-config-row">
+            <div><span style="font-weight:600;">Umbral de alerta:</span> ${parseFloat(emp.umbralAlerta || 20)}%</div>
+          </div>
+          <div class="ent-config-row">
+            <div><span style="font-weight:600;">Redondeo comercial:</span> ${emp.redondeoComercial ? 'Activado' : 'Desactivado'}</div>
+          </div>
+          <div class="ent-config-row" style="margin-top:16px;">
+            <button class="btn-primary-custom" onclick="event.stopPropagation(); openEnterpriseForm(${emp.id})" style="padding:8px 16px; font-size:13px;"><i class="bi bi-pencil"></i> Editar emprendimiento</button>
+            <button class="btn-danger-custom" onclick="event.stopPropagation(); deleteEnterprise(${emp.id})" style="padding:8px 16px; font-size:13px; margin-left:8px;"><i class="bi bi-trash"></i> Eliminar</button>
+          </div>
+        </div>
+      `;
+    }
+
+    async function saveDebtor(enterpriseId) {
+      const nombre = document.getElementById(`entDebtorName${enterpriseId}`).value.trim();
+      const cantidad = document.getElementById(`entDebtorQty${enterpriseId}`).value;
+      const total = document.getElementById(`entDebtorTotal${enterpriseId}`).value;
 
       if (!nombre) { alert('Ingresa el nombre de la persona.'); return; }
       if (!cantidad || parseInt(cantidad) <= 0) { alert('La cantidad debe ser mayor a 0.'); return; }
@@ -3359,13 +3479,46 @@
         pagado: false
       });
 
-      document.getElementById(`debtorNameFull${enterpriseId}`).value = '';
-      document.getElementById(`debtorQtyFull${enterpriseId}`).value = '';
-      document.getElementById(`debtorTotalFull${enterpriseId}`).value = '';
+      document.getElementById(`entDebtorName${enterpriseId}`).value = '';
+      document.getElementById(`entDebtorQty${enterpriseId}`).value = '';
+      document.getElementById(`entDebtorTotal${enterpriseId}`).value = '';
 
-      await openEnterpriseDetailFull(enterpriseId);
+      await renderEnterpriseDeudores(enterpriseId);
       await refreshDashboard();
       showToast('success');
+      scheduleSync();
+    }
+
+    async function deleteDebtor(id) {
+      if (!confirm('¿Eliminar este deudor?')) return;
+      const debtor = await db.enterprise_debtors.get(id);
+      if (!debtor) return;
+      await db.enterprise_debtors.delete(id);
+      await renderEnterpriseDeudores(debtor.enterpriseId);
+      await refreshDashboard();
+      showToast('success');
+      scheduleSync();
+    }
+
+    async function markDebtorPaid(id, pagado) {
+      await db.enterprise_debtors.update(id, { pagado });
+      const debtor = await db.enterprise_debtors.get(id);
+      if (debtor) {
+        await renderEnterpriseDeudores(debtor.enterpriseId);
+      }
+      await refreshDashboard();
+      showToast('success');
+      scheduleSync();
+    }
+
+    async function toggleRound(enterpriseId, checked) {
+      await db.enterprises.update(enterpriseId, { redondeoComercial: checked });
+      const select = document.getElementById('enterpriseSelector');
+      if (select && parseInt(select.value) === enterpriseId) {
+        const emp = await db.enterprises.get(enterpriseId);
+        if (emp) renderEnterpriseResumen(emp);
+      }
+      await refreshDashboard();
       scheduleSync();
     }
 
@@ -3392,6 +3545,9 @@
           }
           if (tab === 'dashboard') refreshDashboard();
           else if (tab === 'stats') refreshStats();
+          else if (tab === 'enterprises') {
+            await refreshEnterprisesSelector();
+          }
           document.getElementById('sidebar').classList.remove('open');
           document.getElementById('sidebarOverlay').classList.remove('active');
         });

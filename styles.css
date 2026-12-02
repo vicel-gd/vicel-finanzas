@@ -1138,23 +1138,10 @@
       .enterprise-detail .card-header { padding: 14px 20px; }
     }
 
-    /* ================== BOTÓN ACCESO EMPRENDIMIENTOS ================== */
-    .btn-enterprises-toggle {
-      background: var(--color-naranja); border: none; color: #fff;
-      border-radius: 60px; padding: 10px 20px; font-weight: 700; font-size: 14px;
-      display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
-      transition: 0.2s; margin-left: 16px;
-    }
-    .btn-enterprises-toggle:hover { background: var(--color-naranja-hover); }
-    .btn-enterprises-toggle i { font-size: 16px; }
-
-    /* ================== VISTA PANTALLA COMPLETA EMPRENDIMIENTOS ================== */
-    .enterprises-full-view {
-      padding: 0;
-    }
-    .enterprises-full-header {
+    /* ================== EMPRENDIMIENTOS - SUBSECCIONES INTERNAS ================== */
+    .enterprises-section-header {
       background: var(--color-oscuro);
-      padding: 30px 40px;
+      padding: 24px 40px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -1162,36 +1149,213 @@
       gap: 20px;
       border-bottom: 2px solid rgba(255,255,255,0.05);
     }
-    .enterprises-full-header .page-title {
+    .enterprises-header-title {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .enterprises-header-title h2 {
       margin: 0;
-      font-size: 28px;
+      font-size: 24px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 2px;
       color: #fff;
     }
-    .btn-back-finanzas {
-      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
-      color: #fff; border-radius: 60px; padding: 10px 24px; font-weight: 700;
-      font-size: 14px; display: inline-flex; align-items: center; gap: 8px;
-      cursor: pointer; transition: 0.2s;
+    .enterprises-selector {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #fffdf6;
+      border: 1px solid #d4d0c0;
+      border-radius: 60px;
+      padding: 4px 16px;
     }
-    .btn-back-finanzas:hover {
-      background: rgba(255,255,255,0.15); border-color: var(--color-naranja);
+    .enterprises-selector label {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-oscuro);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
-    .btn-back-finanzas i { font-size: 16px; }
+    .enterprises-selector select {
+      background: transparent;
+      border: none;
+      color: var(--color-oscuro);
+      font-weight: 600;
+      font-size: 14px;
+      outline: none;
+      cursor: pointer;
+    }
+    .enterprises-selector select option {
+      background: var(--color-oscuro);
+      color: #fff;
+    }
 
-    #enterprisesListFull { padding: 30px 40px; }
-    #enterpriseDetailFull { padding: 0 40px 40px 40px; }
+    .enterprises-empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--color-oscuro);
+    }
+    .enterprises-empty-state .empty-icon {
+      font-size: 64px;
+      color: var(--color-naranja);
+      margin-bottom: 20px;
+    }
+    .enterprises-empty-state h3 {
+      font-size: 22px;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .enterprises-empty-state p {
+      font-size: 16px;
+      color: #6c6b5e;
+      margin-bottom: 30px;
+    }
 
-    @media (max-width: 992px) {
-      .enterprises-full-header { padding: 20px; flex-direction: column; align-items: flex-start; }
-      #enterprisesListFull { padding: 20px; }
-      #enterpriseDetailFull { padding: 0 20px 40px 20px; }
+    .enterprises-content {
+      padding: 30px 40px;
     }
-    @media (max-width: 576px) {
-      .enterprises-full-header { padding: 16px; }
-      .enterprises-full-header .page-title { font-size: 22px; }
-      #enterprisesListFull { padding: 15px; }
-      #enterpriseDetailFull { padding: 0 15px 30px 15px; }
+    .enterprises-subtabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 30px;
+      border-bottom: 2px solid #333;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      overflow-x: auto;
     }
+    .enterprises-subtabs li {
+      margin: 0;
+    }
+    .subtab-btn {
+      background: transparent;
+      border: none;
+      border-radius: 30px 30px 0 0;
+      color: #ccc;
+      font-weight: 600;
+      padding: 12px 24px;
+      cursor: pointer;
+      transition: 0.2s;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+    .subtab-btn:hover { color: #fff; background: rgba(255,255,255,0.05); }
+    .subtab-btn.active {
+      color: var(--color-naranja);
+      background: var(--color-crema);
+      border-bottom: 2px solid var(--color-naranja);
+    }
+    .subtab-btn i { margin-right: 6px; font-size: 16px; }
+
+    .subtab-pane { display: none; }
+    .subtab-pane.active { display: block; }
+
+    /* Resumen interno */
+    .ent-resumen-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 30px;
+    }
+    .ent-stat-card {
+      background: #fffdf6;
+      border: 1px solid rgba(0,0,0,0.06);
+      border-radius: 24px;
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ent-stat-card .stat-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--color-naranja);
+      letter-spacing: 1px;
+    }
+    .ent-stat-card .stat-value {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--color-oscuro);
+      word-break: break-word;
+    }
+    .ent-stat-card .stat-sub {
+      font-size: 12px;
+      color: #6c6b5e;
+    }
+
+    /* Deudores internos */
+    .ent-deudores-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .ent-deudor-form {
+      background: #fffdf6;
+      border: 1px solid rgba(0,0,0,0.06);
+      border-radius: 24px;
+      padding: 20px 24px;
+      margin-bottom: 30px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+    .ent-deudor-form .form-control {
+      min-width: 140px;
+    }
+
+    /* Estadísticas internas */
+    .ent-stats-chart {
+      background: #fffdf6;
+      border: 1px solid rgba(0,0,0,0.06);
+      border-radius: 24px;
+      padding: 20px 24px;
+      margin-bottom: 30px;
+    }
+    .ent-stats-chart h3 {
+      font-size: 16px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--color-naranja);
+      margin-bottom: 16px;
+    }
+
+    /* Configuración interna */
+    .ent-config-card {
+      background: var(--color-crema);
+      border-radius: 30px;
+      padding: 24px 28px;
+      color: var(--color-oscuro);
+      margin-bottom: 20px;
+    }
+    .ent-config-card h5 {
+      font-size: 16px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--color-naranja);
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+      border-bottom: 2px solid rgba(0,0,0,0.05);
+      padding-bottom: 8px;
+    }
+    .ent-config-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(0,0,0,0.05);
+    }
+    .ent-config-row:last-child { border-bottom: none; }
+
+    /* ================== EMPRENDIMIENTOS - MODO DALTÓNICO ================== */
+    body.daltonic .enterprise-alert.sana { background: #cce5ff; border-left-color: #0072B2; color: #004085; }
+    body.daltonic .enterprise-alert.atencion { background: #fff3cd; border-left-color: #E69F00; color: #856404; }
+    body.daltonic .enterprise-alert.peligro { background: #ffe0e0; border-left-color: #dc3545; color: #721c24; }

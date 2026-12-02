@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vicel-finanzas-v48'; // <-- Actualizado a v48 (módulo Emprendimientos vista completa)
+const CACHE_NAME = 'vicel-finanzas-v49'; // <-- Actualizado a v49 (Emprendimientos sección completa con subsecciones)
 const urlsToCache = [
   './',
   './index.html',
