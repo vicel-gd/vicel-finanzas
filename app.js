@@ -2794,10 +2794,24 @@
     }
 
     function setupTabs() {
-      document.querySelectorAll('.sidebar .nav .nav-item').forEach(btn => {
+      const pill = document.getElementById('tabPill');
+      const items = document.querySelectorAll('.sidebar .nav .nav-item');
+
+      function movePill(btn) {
+        if (!pill || !btn) return;
+        pill.style.top = btn.offsetTop + 'px';
+        pill.style.height = btn.offsetHeight + 'px';
+      }
+
+      // Posicionar la pastilla sobre la pestaña activa al iniciar
+      const activeBtn = document.querySelector('.sidebar .nav .nav-item.active');
+      if (activeBtn) movePill(activeBtn);
+
+      items.forEach(btn => {
         btn.addEventListener('click', () => {
-          document.querySelectorAll('.sidebar .nav .nav-item').forEach(b => b.classList.remove('active'));
+          items.forEach(b => b.classList.remove('active'));
           btn.classList.add('active');
+          movePill(btn);
           const tab = btn.dataset.tab;
           document.querySelectorAll('.main > .tab-content').forEach(el => el.classList.remove('active'));
           const targetTab = document.getElementById(`tab-${tab}`);
