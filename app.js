@@ -2793,7 +2793,24 @@
       }
     }
 
-    window.toggleRound = toggleRound;
+    function setupTabs() {
+      document.querySelectorAll('.sidebar .nav .nav-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.sidebar .nav .nav-item').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const tab = btn.dataset.tab;
+          document.querySelectorAll('.main > .tab-content').forEach(el => el.classList.remove('active'));
+          const targetTab = document.getElementById(`tab-${tab}`);
+          if (targetTab) {
+            targetTab.classList.add('active');
+          }
+          if (tab === 'dashboard') refreshDashboard();
+          else if (tab === 'stats') refreshStats();
+          document.getElementById('sidebar').classList.remove('open');
+          document.getElementById('sidebarOverlay').classList.remove('active');
+        });
+      });
+    }
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
