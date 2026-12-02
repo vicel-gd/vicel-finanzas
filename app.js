@@ -3534,7 +3534,7 @@
 
     function setupTabs() {
       document.querySelectorAll('.sidebar .nav .nav-item').forEach(btn => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', async () => {
           document.querySelectorAll('.sidebar .nav .nav-item').forEach(b => b.classList.remove('active'));
           btn.classList.add('active');
           const tab = btn.dataset.tab;
