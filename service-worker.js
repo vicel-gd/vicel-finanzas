@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vicel-finanzas-v50'; // <-- Actualizado a v50 (rediseño pestaña activa: cápsula oscura, curva cóncava, gooey + spring)
+const CACHE_NAME = 'vicel-finanzas-v51'; // <-- Actualizado a v51 (corrección geometría tab-pill: pega al borde derecho, curvas cóncavas izquierda, sin gooey, solo rebote top/height)
 const urlsToCache = [
   './',
   './index.html',

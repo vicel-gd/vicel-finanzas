@@ -193,40 +193,36 @@
     .sidebar .nav .nav-item.active { background: transparent; color: var(--color-naranja-texto); }
     .sidebar .nav .nav-item.active i { color: var(--color-naranja-texto); }
 
-    /* ================== PASTILLA DESLIZANTE (v50) ==================
-       Cápsula oscura que se fusiona con el panel derecho.
-       Bordes redondeados solo a la derecha; curva cóncava a la izquierda
-       (::before / ::after) para que el fondo crema "abrace" la cápsula.
+    /* ================== PASTILLA DESLIZANTE (v51) ==================
+       Cápsula oscura que se pega al borde derecho del sidebar y se fusiona
+       con el fondo oscuro del área de contenido principal.
+       Lado derecho cuadrado (sin redondeo) para empalme perfecto.
+       Lado izquierdo con curvas cóncavas (::before / ::after) para que el
+       fondo crema del sidebar "abraze" la cápsula oscura.
        Texto e ícono del ítem activo en var(--color-naranja-texto).
-       Animación: spring/elastic + gooey durante el trayecto. */
+       Animación: solo top/height con rebote (elastic easing). */
     .sidebar .nav .tab-pill {
       position: absolute;
       left: 8px;
-      right: 8px;
+      right: 0;
       background: var(--color-oscuro);
       box-shadow: 0 2px 10px rgba(0,0,0,0.18);
-      /* Bordes redondeados solo del lado derecho (fusión con panel oscuro) */
-      border-radius: 0 28px 28px 0;
+      /* Lado derecho cuadrado para fusionarse con el panel oscuro */
+      border-radius: 0;
       pointer-events: none;
       z-index: 0;
       transition:
         top 400ms cubic-bezier(0.68, -0.55, 0.27, 1.55),
         height 400ms cubic-bezier(0.68, -0.55, 0.27, 1.55);
-      filter: none;
     }
 
-    /* Estado "viaje": activa filtro gooey (gelatina) mientras se mueve */
-    .sidebar .nav .tab-pill.pill-moving {
-      filter: url(#gooey-pill);
-    }
-
-    /* Pseudo-elementos: curva cóncava (cóncava) en el lado izquierdo.
-       El fondo crema del sidebar "abraza" la cápsula oscura. */
+    /* Pseudo-elementos: curvas cóncavas en el lado izquierdo.
+       El fondo crema del sidebar abraza la cápsula oscura hacia afuera. */
     .sidebar .nav .tab-pill::before,
     .sidebar .nav .tab-pill::after {
       content: '';
       position: absolute;
-      width: 22px;
+      width: 24px;
       height: 50%;
       background: var(--color-crema);
       z-index: -1;
@@ -234,20 +230,19 @@
 
     .sidebar .nav .tab-pill::before {
       top: 0;
-      left: -12px;
+      left: -24px;
       border-top-left-radius: 28px;
-      /* Curva inversa que funde crema con oscuro */
-      background: radial-gradient(circle at 22px 0, var(--color-crema) 68%, transparent 68%);
+      background: radial-gradient(circle at 24px 0, var(--color-crema) 70%, transparent 70%);
     }
 
     .sidebar .nav .tab-pill::after {
       bottom: 0;
-      left: -12px;
+      left: -24px;
       border-bottom-left-radius: 28px;
-      background: radial-gradient(circle at 22px 100%, var(--color-crema) 68%, transparent 68%);
+      background: radial-gradient(circle at 24px 100%, var(--color-crema) 70%, transparent 70%);
     }
 
-    /* Asegurar que el ítem activo tenga texto e ícono naranja (daltonico incluido) */
+    /* Ítem activo: texto e ícono en naranja (daltonico incluido) */
     .sidebar .nav .nav-item.active { background: transparent; color: var(--color-naranja-texto); }
     .sidebar .nav .nav-item.active i { color: var(--color-naranja-texto); }
 
