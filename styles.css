@@ -189,7 +189,6 @@
       cursor: pointer; position: relative; z-index: 1; transition: 0.2s; background: transparent; border: none; width: 100%;
     }
     .sidebar .nav .nav-item i { font-size: 20px; width: 24px; text-align: center; }
-    .sidebar .nav .nav-item:hover:not(.active) { background: #fde68a; }
     .sidebar .nav .nav-item.active { background: transparent; color: var(--color-naranja-texto); }
     .sidebar .nav .nav-item.active i { color: var(--color-naranja-texto); }
 
@@ -201,7 +200,6 @@
     .sidebar .nav .tab-pill {
       position: absolute;
       left: 12px;
-      right: 12px;
       width: calc(100% - 24px);
       background: var(--color-oscuro);
       box-shadow: 0 2px 8px rgba(0,0,0,0.15);
