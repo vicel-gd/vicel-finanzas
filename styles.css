@@ -193,53 +193,24 @@
     .sidebar .nav .nav-item.active { background: transparent; color: var(--color-naranja-texto); }
     .sidebar .nav .nav-item.active i { color: var(--color-naranja-texto); }
 
-    /* ================== PASTILLA DESLIZANTE (v51) ==================
-       Cápsula oscura que se pega al borde derecho del sidebar y se fusiona
-       con el fondo oscuro del área de contenido principal.
-       Lado derecho cuadrado (sin redondeo) para empalme perfecto.
-       Lado izquierdo con curvas cóncavas (::before / ::after) para que el
-       fondo crema del sidebar "abraze" la cápsula oscura.
-       Texto e ícono del ítem activo en var(--color-naranja-texto).
-       Animación: solo top/height con rebote (elastic easing). */
+    /* ================== PASTILLA DESLIZANTE (v52) ==================
+       Cápsula oscura flotante, completamente contenida dentro del sidebar.
+       Bordes redondeados en las 4 esquinas. Sin pseudo-elementos, sin
+       integración con el panel derecho. Rebote sutil al cambiar de pestaña.
+       Texto e ícono del ítem activo en var(--color-naranja-texto). */
     .sidebar .nav .tab-pill {
       position: absolute;
-      left: 8px;
-      right: 0;
+      left: 12px;
+      right: 12px;
+      width: calc(100% - 24px);
       background: var(--color-oscuro);
-      box-shadow: 0 2px 10px rgba(0,0,0,0.18);
-      /* Lado derecho cuadrado para fusionarse con el panel oscuro */
-      border-radius: 0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      border-radius: 50px;
       pointer-events: none;
       z-index: 0;
       transition:
-        top 400ms cubic-bezier(0.68, -0.55, 0.27, 1.55),
-        height 400ms cubic-bezier(0.68, -0.55, 0.27, 1.55);
-    }
-
-    /* Pseudo-elementos: curvas cóncavas en el lado izquierdo.
-       El fondo crema del sidebar abraza la cápsula oscura hacia afuera. */
-    .sidebar .nav .tab-pill::before,
-    .sidebar .nav .tab-pill::after {
-      content: '';
-      position: absolute;
-      width: 24px;
-      height: 50%;
-      background: var(--color-crema);
-      z-index: -1;
-    }
-
-    .sidebar .nav .tab-pill::before {
-      top: 0;
-      left: -24px;
-      border-top-left-radius: 28px;
-      background: radial-gradient(circle at 24px 0, var(--color-crema) 70%, transparent 70%);
-    }
-
-    .sidebar .nav .tab-pill::after {
-      bottom: 0;
-      left: -24px;
-      border-bottom-left-radius: 28px;
-      background: radial-gradient(circle at 24px 100%, var(--color-crema) 70%, transparent 70%);
+        top 250ms cubic-bezier(0.34, 1.56, 0.64, 1),
+        height 250ms cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     /* Ítem activo: texto e ícono en naranja (daltonico incluido) */

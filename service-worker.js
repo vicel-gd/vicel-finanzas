@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vicel-finanzas-v51'; // <-- Actualizado a v51 (corrección geometría tab-pill: pega al borde derecho, curvas cóncavas izquierda, sin gooey, solo rebote top/height)
+const CACHE_NAME = 'vicel-finanzas-v52'; // <-- Actualizado a v52 (tab-pill flotante simple, bordes redondeados 4 esquinas, rebote sutil cubic-bezier(0.34, 1.56, 0.64, 1) 250ms, sin pseudo-elementos)
 const urlsToCache = [
   './',
   './index.html',
