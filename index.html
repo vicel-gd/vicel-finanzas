@@ -717,5 +717,18 @@
 
   <script src="https://vicel-gd.github.io/vicel-analytics/analytics.js"></script>
 
+<!-- Filtro SVG "gooey" para la pastilla deslizante del sidebar (solo se activa con .pill-moving) -->
+<svg width="0" height="0" style="position:absolute; overflow:hidden;">
+  <defs>
+    <filter id="gooey-pill" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="14" result="blur" />
+      <feColorMatrix in="blur" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 19 -9" result="gooey" />
+      <feMerge>
+        <feMergeNode in="gooey" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+</svg>
 </body>
 </html>

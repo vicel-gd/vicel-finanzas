@@ -2811,7 +2811,18 @@
         btn.addEventListener('click', () => {
           items.forEach(b => b.classList.remove('active'));
           btn.classList.add('active');
+
+          // Activar estado de "viaje" para disparar gooey/rebote
+          pill.classList.add('pill-moving');
+
           movePill(btn);
+
+          // Volver a estado de "reposo" tras la transición (quitar gooey)
+          clearTimeout(window.pillRestTimer);
+          window.pillRestTimer = setTimeout(() => {
+            pill.classList.remove('pill-moving');
+          }, 450);
+
           const tab = btn.dataset.tab;
           document.querySelectorAll('.main > .tab-content').forEach(el => el.classList.remove('active'));
           const targetTab = document.getElementById(`tab-${tab}`);
