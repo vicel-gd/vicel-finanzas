@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vicel-finanzas-v53'; // <-- Actualizado a v53 (tab-pill sin hover amarillo, cápsula flotante con margen 12px, bordes redondeados 4 esquinas, rebote sutil cubic-bezier(0.34, 1.56, 0.64, 1) 250ms)
+const CACHE_NAME = 'vicel-finanzas-v54'; // <-- Actualizado a v54 (tab-pill estirado a todo el ancho disponible con left/right 12px, sin hover amarillo, bordes redondeados 4 esquinas, rebote sutil cubic-bezier(0.34, 1.56, 0.64, 1) 250ms)
 const urlsToCache = [
   './',
   './index.html',

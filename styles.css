@@ -200,7 +200,7 @@
     .sidebar .nav .tab-pill {
       position: absolute;
       left: 12px;
-      width: calc(100% - 24px);
+      right: 12px;
       background: var(--color-oscuro);
       box-shadow: 0 2px 8px rgba(0,0,0,0.15);
       border-radius: 50px;
