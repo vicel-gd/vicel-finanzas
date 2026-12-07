@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vicel-finanzas-v54'; // <-- Actualizado a v54 (tab-pill estirado a todo el ancho disponible con left/right 12px, sin hover amarillo, bordes redondeados 4 esquinas, rebote sutil cubic-bezier(0.34, 1.56, 0.64, 1) 250ms)
+const CACHE_NAME = 'vicel-finanzas-v62'; // <-- Actualizado a v62 (problemas 10-14: csel consistente, accesibilidad focus-visible, fallback íconos, clases HTML, valores responsive en variables CSS)
 const urlsToCache = [
   './',
   './index.html',
