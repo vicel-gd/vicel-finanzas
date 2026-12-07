@@ -44,7 +44,6 @@
   <div class="overlay" id="sidebarOverlay"></div>
 
   <aside class="sidebar" id="sidebar">
-    <div class="logo"><img src="logo-vicel.png" alt="VICEL" class="logo-sidebar" /></div>
     <div class="auth-section" id="authSection">
       <div id="authStatusIndicator" style="display:none;">
         <div class="auth-status"><i class="bi bi-check-circle-fill"></i> Sesión iniciada</div>
@@ -70,6 +69,21 @@
       <button class="btn-google-logout" onclick="logout()">Cerrar sesión</button>
     </div>
   </aside>
+
+  <header class="top-header" id="topHeader">
+    <div class="header-left">
+      <img src="logo-vicel.png" alt="VICEL" class="header-logo" />
+      <button class="btn-eye" id="btnEye" title="Ocultar montos" aria-label="Ocultar montos">
+        <i class="bi bi-eye-fill"></i>
+      </button>
+    </div>
+    <div class="header-center">
+      <h1 class="header-title" id="headerTitle">Resumen</h1>
+    </div>
+    <div class="header-right">
+      <button class="btn-add" id="btnAdd" title="Agregar" aria-label="Agregar">+</button>
+    </div>
+  </header>
 
   <main class="main" id="mainContent" style="display:none;">
     <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú"><i class="bi bi-list"></i></button>

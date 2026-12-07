@@ -213,7 +213,7 @@
     .chart-privacy-placeholder i { font-size: var(--fs-icon-lg); color: var(--color-naranja-texto); }
 
     .sidebar {
-      background: var(--color-crema); height: 100vh; position: fixed; top: 0; left: 0;
+      background: var(--color-crema); height: calc(100vh - 60px); position: fixed; top: 60px; left: 0;
       width: 240px; padding: var(--sp-xl) var(--sp-md); display: flex; flex-direction: column;
       z-index: 1050; transition: transform 0.3s ease; overflow-y: auto;
       border-right: 2px solid rgba(0,0,0,0.05);
@@ -256,6 +256,80 @@
     .sidebar .nav .nav-item.active { background: transparent; color: var(--color-naranja-texto); }
     .sidebar .nav .nav-item.active i { color: var(--color-naranja-texto); }
 
+    /* ================== CABECERA SUPERIOR ================== */
+    .top-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: var(--color-oscuro);
+      color: #fff;
+      z-index: 1100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 var(--sp-md);
+      box-shadow: var(--shadow-sm);
+    }
+    .header-logo {
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-sm);
+    }
+    .header-center {
+      flex: 1;
+      text-align: center;
+    }
+    .header-title {
+      font-size: var(--fs-label);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin: 0;
+      color: #fff;
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-sm);
+    }
+    .btn-eye {
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: var(--fs-icon);
+      cursor: pointer;
+      padding: var(--sp-xs);
+      border-radius: var(--radius-sm);
+      transition: background 0.2s;
+    }
+    .btn-eye:hover { background: rgba(255,255,255,0.1); }
+    .btn-add {
+      background: var(--color-naranja);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-pill);
+      width: 44px;
+      height: 44px;
+      font-size: var(--fs-big);
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-md);
+      transition: transform 0.2s, background 0.2s;
+    }
+    .btn-add:hover { background: var(--color-naranja-hover); transform: scale(1.05); }
+    .btn-add:active { transform: scale(0.95); }
+    .btn-add.hidden { display: none !important; }
+
     /* ================== PASTILLA DESLIZANTE (v52) ==================
        Cápsula oscura flotante, completamente contenida dentro del sidebar.
        Bordes redondeados en las 4 esquinas. Sin pseudo-elementos, sin
@@ -279,7 +353,7 @@
     .sidebar .nav .nav-item.active { background: transparent; color: var(--color-naranja-texto); }
     .sidebar .nav .nav-item.active i { color: var(--color-naranja-texto); }
 
-    .main { margin-left: 240px; height: 100vh; overflow-y auto; padding: var(--sp-xl) var(--sp-gap); background: var(--color-oscuro); }
+    .main { margin-left: 240px; margin-top: 60px; height: calc(100vh - 60px); overflow-y auto; padding: var(--sp-xl) var(--sp-gap); background: var(--color-oscuro); }
     .tab-content { display: none; }
     .tab-content.active { display: block; }
 

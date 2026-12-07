@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vicel-finanzas-v62'; // <-- Actualizado a v62 (problemas 10-14: csel consistente, accesibilidad focus-visible, fallback íconos, clases HTML, valores responsive en variables CSS)
+const CACHE_NAME = 'vicel-finanzas-v63'; // <-- Actualizado a v63 (nueva navegación: cabecera superior, botón + contextual, menú dividido/redondeo/intercambio, perfil de usuario)
 const urlsToCache = [
   './',
   './index.html',

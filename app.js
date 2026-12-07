@@ -2793,9 +2793,51 @@
       }
     }
 
+    function openAddMenuSelector() {
+      const existing = document.getElementById('addMenuModal');
+      if (existing) existing.remove();
+      const menuHtml = `
+        <div class="modal fade" id="addMenuModal" tabindex="-1">
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title">Agregar movimiento</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+              </div>
+              <div class="modal-body">
+                <div class="list-group">
+                  <button type="button" class="list-group-item list-group-item-action" onclick="openAddMovement(); bootstrap.Modal.getInstance(document.getElementById('addMenuModal')).hide();">
+                    <i class="bi bi-plus-circle"></i> Movimiento normal
+                  </button>
+                  <button type="button" class="list-group-item list-group-item-action" onclick="openAddSplitMovement(); bootstrap.Modal.getInstance(document.getElementById('addMenuModal')).hide();">
+                    <i class="bi bi-distribute-horizontal"></i> Dividido
+                  </button>
+                  <button type="button" class="list-group-item list-group-item-action" onclick="openAddRedondeo(); bootstrap.Modal.getInstance(document.getElementById('addMenuModal')).hide();">
+                    <i class="bi bi-arrow-left-right"></i> Redondeo
+                  </button>
+                  <button type="button" class="list-group-item list-group-item-action" onclick="openAddIntercambio(); bootstrap.Modal.getInstance(document.getElementById('addMenuModal')).hide();">
+                    <i class="bi bi-shuffle"></i> Intercambio
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      document.body.insertAdjacentHTML('beforeend', menuHtml);
+      const modal = new bootstrap.Modal(document.getElementById('addMenuModal'));
+      modal.show();
+      document.getElementById('addMenuModal').addEventListener('hidden.bs.modal', () => {
+        document.getElementById('addMenuModal').remove();
+      });
+    }
+
     function setupTabs() {
       const pill = document.getElementById('tabPill');
       const items = document.querySelectorAll('.sidebar .nav .nav-item');
+      const btnAdd = document.getElementById('btnAdd');
+      const btnEye = document.getElementById('btnEye');
+      const headerTitle = document.getElementById('headerTitle');
 
       function movePill(btn) {
         if (!pill || !btn) return;
@@ -2803,9 +2845,56 @@
         pill.style.height = btn.offsetHeight + 'px';
       }
 
+      function updateHeader(tab) {
+        const titles = {
+          dashboard: 'Resumen',
+          movements: 'Movimientos',
+          loans: 'Préstamos',
+          goals: 'Metas',
+          stats: 'Estadísticas',
+          categories: 'Categorías',
+          settings: 'Configuración'
+        };
+        if (headerTitle) headerTitle.textContent = titles[tab] || tab;
+
+        if (btnAdd) {
+          if (tab === 'dashboard' || tab === 'movements' || tab === 'loans' || tab === 'goals') {
+            btnAdd.classList.remove('hidden');
+          } else {
+            btnAdd.classList.add('hidden');
+          }
+        }
+      }
+
       // Posicionar la pastilla sobre la pestaña activa al iniciar
       const activeBtn = document.querySelector('.sidebar .nav .nav-item.active');
-      if (activeBtn) movePill(activeBtn);
+      if (activeBtn) {
+        movePill(activeBtn);
+        updateHeader(activeBtn.dataset.tab);
+      }
+
+      // Botón + contextual
+      if (btnAdd) {
+        btnAdd.addEventListener('click', () => {
+          const activeTab = document.querySelector('.sidebar .nav .nav-item.active');
+          const tab = activeTab ? activeTab.dataset.tab : 'dashboard';
+          if (tab === 'dashboard' || tab === 'movements') {
+            openAddMenuSelector();
+          } else if (tab === 'loans') {
+            openAddLoan();
+          } else if (tab === 'goals') {
+            openAddGoal();
+          }
+        });
+      }
+
+      // Botón ojo (modo privacidad)
+      if (btnEye) {
+        btnEye.addEventListener('click', () => {
+          togglePrivacy();
+          btnEye.innerHTML = privacyMode ? '<i class="bi bi-eye-slash-fill"></i>' : '<i class="bi bi-eye-fill"></i>';
+        });
+      }
 
       items.forEach(btn => {
         btn.addEventListener('click', () => {
@@ -2815,6 +2904,7 @@
               movePill(btn);
 
           const tab = btn.dataset.tab;
+          updateHeader(tab);
           document.querySelectorAll('.main > .tab-content').forEach(el => el.classList.remove('active'));
           const targetTab = document.getElementById(`tab-${tab}`);
           if (targetTab) {
