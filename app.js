@@ -203,15 +203,21 @@
     }
 
     function updatePrivacyButton() {
-      const btn = document.getElementById('privacyToggle');
+      const btn = document.getElementById('btnEye');
       if (!btn) return;
+      const eyeSvg = `
+        <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      `;
+      const eyeSlashSvg = `
+        <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+      `;
       if (privacyMode) {
-        btn.innerHTML = '<i class="bi bi-eye-slash-fill"></i>';
+        btn.innerHTML = eyeSlashSvg;
         btn.title = 'Mostrar números';
         btn.setAttribute('aria-label', 'Mostrar números');
         btn.classList.add('active');
       } else {
-        btn.innerHTML = '<i class="bi bi-eye-fill"></i>';
+        btn.innerHTML = eyeSvg;
         btn.title = 'Ocultar números';
         btn.setAttribute('aria-label', 'Ocultar números');
         btn.classList.remove('active');
@@ -429,10 +435,6 @@
     let syncDebounceTimer = null;
     let isGoogleSession = false;
 
-    const authButtons = document.getElementById('authButtons');
-    const authStatusIndicator = document.getElementById('authStatusIndicator');
-    const syncPill = document.getElementById('syncPill');
-    const logoutContainer = document.getElementById('logoutContainer');
     const landingPage = document.getElementById('landingPage');
     const mainContent = document.getElementById('mainContent');
 
@@ -444,8 +446,8 @@
     function showLanding() {
       landingPage.classList.remove('hidden');
       mainContent.style.display = 'none';
-      document.getElementById('sidebar').classList.remove('open');
-      document.getElementById('sidebarOverlay').classList.remove('active');
+      document.getElementById('profileOverlay')?.classList.remove('active');
+      document.getElementById('plusPopover')?.classList.remove('visible');
     }
     function initGoogleAuth() {
       try {
@@ -488,15 +490,20 @@
       showLanding();
     }
     function updateAuthUI(loggedIn) {
+      const authButtons = document.getElementById('authButtons');
+      const authStatusIndicator = document.getElementById('authStatusIndicator');
+      const logoutContainer = document.getElementById('logoutContainer');
+      const syncPill = document.getElementById('syncPill');
+
       if (loggedIn) {
-        authButtons.style.display = 'none';
-        authStatusIndicator.style.display = 'block';
-        logoutContainer.style.display = 'flex';
-        syncPill.textContent = 'Conectado a Drive';
+        if (authButtons) authButtons.style.display = 'none';
+        if (authStatusIndicator) authStatusIndicator.style.display = 'block';
+        if (logoutContainer) logoutContainer.style.display = 'flex';
+        if (syncPill) syncPill.textContent = 'Conectado a Drive';
       } else {
-        authButtons.style.display = 'block';
-        authStatusIndicator.style.display = 'none';
-        logoutContainer.style.display = 'none';
+        if (authButtons) authButtons.style.display = 'block';
+        if (authStatusIndicator) authStatusIndicator.style.display = 'none';
+        if (logoutContainer) logoutContainer.style.display = 'none';
       }
     }
 
@@ -630,14 +637,19 @@
         const loanSearchInput = document.getElementById('loanSearchPerson');
         if (loanSearchInput) loanSearchInput.addEventListener('input', refreshLoans);
 
-        document.getElementById('menuToggle').addEventListener('click', () => {
-          document.getElementById('sidebar').classList.toggle('open');
-          document.getElementById('sidebarOverlay').classList.toggle('active');
-        });
-        document.getElementById('sidebarOverlay').addEventListener('click', () => {
-          document.getElementById('sidebar').classList.remove('open');
-          document.getElementById('sidebarOverlay').classList.remove('active');
-        });
+        const menuToggle = document.getElementById('menuToggle');
+        const sidebarEl = document.getElementById('sidebar');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+        if (menuToggle && sidebarEl && sidebarOverlay) {
+          menuToggle.addEventListener('click', () => {
+            sidebarEl.classList.toggle('open');
+            sidebarOverlay.classList.toggle('active');
+          });
+          sidebarOverlay.addEventListener('click', () => {
+            sidebarEl.classList.remove('open');
+            sidebarOverlay.classList.remove('active');
+          });
+        }
 
         document.querySelectorAll('#statsTabs button').forEach(tabBtn => {
           tabBtn.addEventListener('click', (e) => {
@@ -2833,17 +2845,17 @@
     }
 
     function setupTabs() {
-      const pill = document.getElementById('tabPill');
-      const items = document.querySelectorAll('.sidebar .nav .nav-item');
       const btnAdd = document.getElementById('btnAdd');
       const btnEye = document.getElementById('btnEye');
       const headerTitle = document.getElementById('headerTitle');
+      const plusPopover = document.getElementById('plusPopover');
+      const plusWrapper = document.getElementById('plusWrapper');
 
-      function movePill(btn) {
-        if (!pill || !btn) return;
-        pill.style.top = btn.offsetTop + 'px';
-        pill.style.height = btn.offsetHeight + 'px';
-      }
+      // Todas las pestañas: rail (desktop) + dock (móvil)
+      const allTabs = [
+        ...document.querySelectorAll('.rail-btn[data-tab]'),
+        ...document.querySelectorAll('.dock-btn[data-tab]')
+      ];
 
       function updateHeader(tab) {
         const titles = {
@@ -2857,32 +2869,92 @@
         };
         if (headerTitle) headerTitle.textContent = titles[tab] || tab;
 
-        if (btnAdd) {
+        // Mostrar/ocultar botón + según pestaña (oculto en Estadísticas, Categorías, Configuración)
+        if (btnAdd && plusWrapper) {
           if (tab === 'dashboard' || tab === 'movements' || tab === 'loans' || tab === 'goals') {
-            btnAdd.classList.remove('hidden');
+            plusWrapper.classList.remove('hidden');
           } else {
-            btnAdd.classList.add('hidden');
+            plusWrapper.classList.add('hidden');
           }
         }
+
+        closePlusPopover();
       }
 
-      // Posicionar la pastilla sobre la pestaña activa al iniciar
-      const activeBtn = document.querySelector('.sidebar .nav .nav-item.active');
-      if (activeBtn) {
-        movePill(activeBtn);
-        updateHeader(activeBtn.dataset.tab);
+      window.selectTab = function(tab) {
+        // Cerrar sheet de perfil si está abierto
+        document.getElementById('profileOverlay')?.classList.remove('active');
+
+        // Remover active de todas las pestañas (rail y dock)
+        allTabs.forEach(btn => btn.classList.remove('active'));
+
+        // Agregar active a la pestaña seleccionada en rail y dock
+        const railBtn = document.querySelector(`.rail-btn[data-tab="${tab}"]`);
+        const dockBtn = document.querySelector(`.dock-btn[data-tab="${tab}"]`);
+        if (railBtn) railBtn.classList.add('active');
+        if (dockBtn) dockBtn.classList.add('active');
+
+        updateHeader(tab);
+
+        // Cambiar contenido
+        document.querySelectorAll('.main > .tab-content').forEach(el => el.classList.remove('active'));
+        const targetTab = document.getElementById(`tab-${tab}`);
+        if (targetTab) {
+          targetTab.classList.add('active');
+        }
+
+        // Refrescar según pestaña
+        if (tab === 'dashboard') refreshDashboard();
+        else if (tab === 'stats') refreshStats();
+
+        closePlusPopover();
+      };
+
+      // Inicializar: pestaña activa (dashboard por defecto)
+      const activeTab = document.querySelector('.rail-btn.active, .dock-btn.active');
+      if (activeTab) {
+        updateHeader(activeTab.dataset.tab);
+      } else {
+        selectTab('dashboard');
       }
+
+      // Event listeners para pestañas del rail
+      document.querySelectorAll('.rail-btn[data-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.tab;
+          selectTab(tab);
+        });
+      });
+
+      // Event listeners para pestañas del dock
+      document.querySelectorAll('.dock-btn[data-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.tab;
+          selectTab(tab);
+        });
+      });
 
       // Botón + contextual
       if (btnAdd) {
-        btnAdd.addEventListener('click', () => {
-          const activeTab = document.querySelector('.sidebar .nav .nav-item.active');
+        btnAdd.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const activeTab = document.querySelector('.rail-btn.active, .dock-btn.active');
           const tab = activeTab ? activeTab.dataset.tab : 'dashboard';
           if (tab === 'dashboard' || tab === 'movements') {
-            openAddMenuSelector();
+            // Toggle popover de tipos de operación
+            if (plusPopover.classList.contains('visible')) {
+              closePlusPopover();
+            } else {
+              plusPopover.classList.add('visible');
+              const rect = btnAdd.getBoundingClientRect();
+              plusPopover.style.top = (rect.bottom + 8) + 'px';
+              plusPopover.style.right = (window.innerWidth - rect.right + 12) + 'px';
+            }
           } else if (tab === 'loans') {
+            closePlusPopover();
             openAddLoan();
           } else if (tab === 'goals') {
+            closePlusPopover();
             openAddGoal();
           }
         });
@@ -2890,32 +2962,49 @@
 
       // Botón ojo (modo privacidad)
       if (btnEye) {
-        btnEye.addEventListener('click', () => {
+        btnEye.addEventListener('click', (e) => {
+          e.stopPropagation();
           togglePrivacy();
-          btnEye.innerHTML = privacyMode ? '<i class="bi bi-eye-slash-fill"></i>' : '<i class="bi bi-eye-fill"></i>';
         });
       }
 
-      items.forEach(btn => {
-        btn.addEventListener('click', () => {
-          items.forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-
-              movePill(btn);
-
-          const tab = btn.dataset.tab;
-          updateHeader(tab);
-          document.querySelectorAll('.main > .tab-content').forEach(el => el.classList.remove('active'));
-          const targetTab = document.getElementById(`tab-${tab}`);
-          if (targetTab) {
-            targetTab.classList.add('active');
-          }
-          if (tab === 'dashboard') refreshDashboard();
-          else if (tab === 'stats') refreshStats();
-          document.getElementById('sidebar').classList.remove('open');
-          document.getElementById('sidebarOverlay').classList.remove('active');
-        });
+      // Cerrar popover al hacer clic fuera
+      document.addEventListener('click', (e) => {
+        if (!plusPopover.contains(e.target) && !btnAdd?.contains(e.target)) {
+          closePlusPopover();
+        }
       });
+    }
+
+    function closePlusPopover() {
+      const popover = document.getElementById('plusPopover');
+      if (popover) popover.classList.remove('visible');
+    }
+
+    function toggleProfileSheet(e) {
+      if (e) e.stopPropagation();
+      const overlay = document.getElementById('profileOverlay');
+      if (overlay) overlay.classList.toggle('active');
+      closePlusPopover();
+    }
+
+    function toggleDriveSyncUI() {
+      const btn = document.getElementById('profileDriveBtn');
+      const text = document.getElementById('driveText') || btn?.querySelector('.drive-text');
+      // Alternar estado visual simple
+      const isConnected = btn && !btn.classList.contains('disconnected');
+      if (isConnected) {
+        btn.classList.add('disconnected');
+        if (text) text.textContent = 'Drive Off';
+      } else {
+        btn.classList.remove('disconnected');
+        if (text) text.textContent = '✓ Drive OK';
+      }
+    }
+
+    function openProfileEditor() {
+      document.getElementById('profileOverlay')?.classList.remove('active');
+      alert('La edición de perfil se configura desde la sección Configuración.');
     }
 
 if ('serviceWorker' in navigator) {

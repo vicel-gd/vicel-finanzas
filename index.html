@@ -43,50 +43,165 @@
 
   <div class="overlay" id="sidebarOverlay"></div>
 
-  <aside class="sidebar" id="sidebar">
-    <div class="auth-section" id="authSection">
-      <div id="authStatusIndicator" style="display:none;">
-        <div class="auth-status"><i class="bi bi-check-circle-fill"></i> Sesión iniciada</div>
-        <div class="sync-pill" id="syncPill">Conectado a Drive</div>
-      </div>
-      <div class="auth-buttons" id="authButtons">
-        <button class="btn-google-login" onclick="loginWithGoogle()">
-          <i class="bi bi-google"></i> Iniciar sesión
-        </button>
-      </div>
+  <!-- ================== RAIL LATERAL (PC) ================== -->
+  <aside class="rail" id="rail">
+    <div class="rail-items">
+      <button class="rail-btn active" data-tab="dashboard" aria-label="Resumen" title="Resumen">
+        <svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/></svg>
+      </button>
+      <button class="rail-btn" data-tab="movements" aria-label="Movimientos" title="Movimientos">
+        <svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      </button>
+      <button class="rail-btn" data-tab="loans" aria-label="Préstamos" title="Préstamos">
+        <svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>
+      </button>
+      <button class="rail-btn" data-tab="goals" aria-label="Metas" title="Metas">
+        <svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>
+      </button>
+      <button class="rail-btn" data-tab="stats" aria-label="Estadísticas" title="Estadísticas">
+        <svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      </button>
     </div>
-    <nav class="nav">
-      <span class="tab-pill" id="tabPill" aria-hidden="true"></span>
-      <button class="nav-item active" data-tab="dashboard"><i class="bi bi-house-door"></i> Resumen</button>
-      <button class="nav-item" data-tab="movements"><i class="bi bi-list-ul"></i> Movimientos</button>
-      <button class="nav-item" data-tab="loans"><i class="bi bi-cash-stack"></i> Préstamos</button>
-      <button class="nav-item" data-tab="goals"><i class="bi bi-bullseye"></i> Metas</button>
-      <button class="nav-item" data-tab="stats"><i class="bi bi-bar-chart-line"></i> Estadísticas</button>
-      <button class="nav-item" data-tab="categories"><i class="bi bi-tags"></i> Categorías</button>
-      <button class="nav-item" data-tab="settings"><i class="bi bi-gear"></i> Configuración</button>
-    </nav>
-    <div class="logout-container" id="logoutContainer" style="display:none;">
-      <button class="btn-google-logout" onclick="logout()">Cerrar sesión</button>
+    <div class="rail-bottom">
+      <button class="rail-btn rail-profile" id="railProfileBtn" aria-label="Cuenta y Ajustes" title="Cuenta y Ajustes" onclick="toggleProfileSheet(event)">
+        <div class="rail-avatar-wrap">
+          <div class="rail-avatar" id="railAvatar">
+            <span class="rail-initials" id="railInitials">OS</span>
+          </div>
+          <span class="rail-dot" id="railDot"></span>
+        </div>
+      </button>
     </div>
   </aside>
 
+  <!-- ================== DOCK INFERIOR (MÓVIL) ================== -->
+  <div class="mobile-dock" id="mobileDock">
+    <nav class="dock-nav" aria-label="Navegación principal">
+      <button class="dock-btn active" data-tab="dashboard" aria-label="Resumen" title="Resumen">
+        <svg class="dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/></svg>
+      </button>
+      <button class="dock-btn" data-tab="movements" aria-label="Movimientos" title="Movimientos">
+        <svg class="dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      </button>
+      <button class="dock-btn" data-tab="loans" aria-label="Préstamos" title="Préstamos">
+        <svg class="dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>
+      </button>
+      <button class="dock-btn" data-tab="goals" aria-label="Metas" title="Metas">
+        <svg class="dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>
+      </button>
+      <button class="dock-btn" data-tab="stats" aria-label="Estadísticas" title="Estadísticas">
+        <svg class="dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      </button>
+      <button class="dock-btn dock-profile" id="dockProfileBtn" aria-label="Cuenta y Ajustes" title="Cuenta y Ajustes" onclick="toggleProfileSheet(event)">
+        <div class="dock-avatar-wrap">
+          <div class="dock-avatar" id="dockAvatar">
+            <span class="dock-initials" id="dockInitials">OS</span>
+          </div>
+          <span class="dock-dot" id="dockDot"></span>
+        </div>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ================== SHEET DE PERFIL ================== -->
+  <div class="profile-overlay" id="profileOverlay" onclick="toggleProfileSheet(event)">
+    <div class="profile-sheet" id="profileSheet" onclick="event.stopPropagation()">
+      <div class="w-10 h-1 rounded-full bg-[#1d232b]/20 mx-auto mb-4"></div>
+      <div class="profile-header">
+        <div class="profile-user">
+          <div class="profile-avatar-wrap">
+            <div class="profile-avatar" id="profileAvatar">
+              <span class="profile-initials" id="profileInitials">OS</span>
+            </div>
+          </div>
+          <div class="profile-info">
+            <p class="profile-name" id="profileName">Usuario</p>
+            <p class="profile-status" id="profileStatus">Sesión iniciada</p>
+          </div>
+          <button class="profile-drive-btn" id="profileDriveBtn" onclick="toggleDriveSyncUI()">
+            <span class="drive-text">✓ Drive OK</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="profile-actions">
+        <button class="profile-action-btn" onclick="openProfileEditor()">
+          <span class="action-label">Editar perfil (Nombre y Foto)</span>
+          <span class="action-arrow">→</span>
+        </button>
+        <button class="profile-action-btn" onclick="selectTab('categorias')">
+          <span class="action-label">Categorías</span>
+          <span class="action-arrow">→</span>
+        </button>
+        <button class="profile-action-btn" onclick="selectTab('configuracion')">
+          <span class="action-label">Configuración</span>
+          <span class="action-arrow">→</span>
+        </button>
+      </div>
+
+      <div class="profile-logout">
+        <button class="profile-logout-btn" onclick="logout()">Cerrar sesión</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================== POPOVER DEL BOTÓN + ================== -->
+  <div class="plus-popover" id="plusPopover" onclick="event.stopPropagation()">
+    <p class="popover-title">Tipo de operación</p>
+    <button class="popover-item" onclick="openAddMovement(); closePlusPopover();">
+      <span class="popover-icon-wrap">
+        <svg class="popover-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </span>
+      <span>Movimiento normal</span>
+    </button>
+    <button class="popover-item" onclick="openAddSplitMovement(); closePlusPopover();">
+      <span class="popover-icon-wrap">
+        <svg class="popover-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="6" r="1.5" fill="currentColor"/><line x1="5" y1="12" x2="19" y2="12"/><circle cx="12" cy="18" r="1.5" fill="currentColor"/></svg>
+      </span>
+      <span>Divido</span>
+    </button>
+    <button class="popover-item" onclick="openAddRedondeo(); closePlusPopover();">
+      <span class="popover-icon-wrap">
+        <svg class="popover-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+      </span>
+      <span>Redondeo</span>
+    </button>
+    <button class="popover-item" onclick="openAddIntercambio(); closePlusPopover();">
+      <span class="popover-icon-wrap">
+        <svg class="popover-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+      </span>
+      <span>Intercambio</span>
+    </button>
+  </div>
+
   <header class="top-header" id="topHeader">
     <div class="header-left">
-      <img src="logo-vicel.png" alt="VICEL" class="header-logo" />
-      <button class="btn-eye" id="btnEye" title="Ocultar montos" aria-label="Ocultar montos">
-        <i class="bi bi-eye-fill"></i>
+      <button class="btn-eye" id="btnEye" onclick="togglePrivacy()" title="Ocultar montos" aria-label="Ocultar montos">
+        <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
       </button>
     </div>
     <div class="header-center">
+      <div class="header-logo">
+        <span class="logo-letter">V</span>
+        <svg class="logo-icon" viewBox="0 0 24 30" fill="currentColor">
+          <path d="M12 1C12 1 17 6.5 17 10.5C17 13.26 14.76 15.5 12 15.5C9.24 15.5 7 13.26 7 10.5C7 6.5 12 1 12 1Z"/>
+          <path d="M12 5C12 5 14.5 8 14.5 10.2C14.5 11.6 13.38 12.7 12 12.7C10.62 12.7 9.5 11.6 9.5 10.2C9.5 8 12 5 12 5Z"/>
+          <rect x="9.5" y="17" width="5" height="11" rx="1.5"/>
+        </svg>
+        <span class="logo-text">CEL</span>
+      </div>
       <h1 class="header-title" id="headerTitle">Resumen</h1>
     </div>
     <div class="header-right">
-      <button class="btn-add" id="btnAdd" title="Agregar" aria-label="Agregar">+</button>
+      <div class="plus-wrapper" id="plusWrapper">
+        <button class="btn-add" id="btnAdd" onclick="handlePlusClick(event)" title="Agregar" aria-label="Agregar">
+          <svg class="plus-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+      </div>
     </div>
   </header>
 
   <main class="main" id="mainContent" style="display:none;">
-    <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú"><i class="bi bi-list"></i></button>
 
     <div id="tab-dashboard" class="tab-content active">
       <h1 class="page-title">RESUMEN</h1>
