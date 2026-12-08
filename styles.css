@@ -260,7 +260,7 @@
     .top-header {
       position: fixed;
       top: 0;
-      left: 74px;
+      left: 200px;
       right: 0;
       height: 60px;
       background: var(--color-crema);
@@ -341,14 +341,13 @@
 
     .btn-add.hidden { display: none !important; }
 
-    /* ================== RAIL LATERAL (PC) - COLOR CREMA ================== */
-    /* ================== RAIL LATERAL (PC) - PÍLDORAS CREMA CON HOVER ================== */
+    /* ================== RAIL LATERAL (PC) - ICONOS NARANJA + PÍLDORAS ================== */
     .rail {
       position: fixed;
       top: 60px;
       left: 0;
       bottom: 0;
-      width: 74px;
+      width: 200px;
       background: var(--color-crema);
       border-right: 1px solid rgba(0,0,0,0.08);
       display: flex;
@@ -361,75 +360,72 @@
       flex: 1;
       display: flex;
       flex-direction: column;
-      align-items: center;
       gap: 8px;
       padding-top: 16px;
+      padding-left: 8px;
+      padding-right: 8px;
     }
 
     .rail-btn {
-      width: 48px;
-      height: 48px;
-      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      gap: 10px;
       border: none;
       background: transparent;
-      color: rgba(0,0,0,0.55);
+      cursor: pointer;
+      transition: all 0.2s;
+      padding: 6px 8px;
+      border-radius: var(--radius-lg);
+    }
+
+    .rail-icon-wrap {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.10);
       display: flex;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
+      flex-shrink: 0;
       transition: all 0.2s;
-      position: relative;
-      overflow: visible;
     }
 
-    .rail-btn i {
-      font-size: 19px;
-      color: inherit;
+    .rail-icon {
+      font-size: 16px;
+      color: rgba(0,0,0,0.55);
+      transition: all 0.2s;
     }
 
     .rail-label {
-      position: absolute;
-      left: 56px;
-      top: 50%;
-      transform: translateY(-50%);
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 600;
       color: var(--color-oscuro);
       white-space: nowrap;
-      padding: 2px 8px;
-      background: var(--color-crema);
-      border-radius: var(--radius-lg);
-      border: 1px solid rgba(0,0,0,0.08);
-      box-shadow: var(--shadow-sm);
-      opacity: 0;
-      visibility: hidden;
-      transition: all 0.2s ease;
-      pointer-events: none;
-      z-index: 1060;
-    }
-
-    .rail-btn:hover {
-      background: var(--color-naranja);
-      color: #fff;
-    }
-
-    .rail-btn:hover i {
-      color: #fff;
-    }
-
-    .rail-btn:hover .rail-label {
-      opacity: 1;
-      visibility: visible;
-      left: 60px;
+      transition: all 0.2s;
     }
 
     .rail-btn.active {
-      background: var(--color-naranja);
-      color: #fff;
-      box-shadow: var(--shadow-lg);
+      background: rgba(226,120,31,0.12);
     }
 
-    .rail-btn.active i {
+    .rail-btn.active .rail-icon-wrap {
+      background: var(--color-naranja);
+    }
+
+    .rail-btn.active .rail-icon {
+      color: #fff;
+    }
+
+    .rail-btn.active .rail-label {
+      color: var(--color-oscuro);
+      font-weight: 700;
+    }
+
+    .rail-btn:hover .rail-icon-wrap {
+      background: var(--color-naranja);
+    }
+
+    .rail-btn:hover .rail-icon {
       color: #fff;
     }
 
@@ -443,38 +439,43 @@
 
     .rail-home,
     .rail-profile {
-      width: 48px;
-      height: 48px;
-      border-radius: var(--radius-lg);
-      border: none;
-      background: transparent;
       display: flex;
       align-items: center;
       justify-content: center;
+      border: none;
+      background: transparent;
       cursor: pointer;
       transition: all 0.2s;
-      position: relative;
+      padding: 6px 8px;
+      border-radius: var(--radius-lg);
+    }
+
+    .rail-home .rail-icon-wrap,
+    .rail-profile .rail-icon-wrap {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.10);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.2s;
     }
 
     .rail-home i,
     .rail-profile i {
-      font-size: 19px;
+      font-size: 16px;
       color: rgba(0,0,0,0.55);
+      transition: all 0.2s;
     }
 
-    .rail-home:hover {
+    .rail-home:hover .rail-icon-wrap {
       background: var(--color-naranja);
     }
 
     .rail-home:hover i {
       color: #fff;
-    }
-
-    .rail-home:hover .rail-label,
-    .rail-profile:hover .rail-label {
-      opacity: 1;
-      visibility: visible;
-      left: 60px;
     }
 
     .rail-profile:hover {
@@ -504,59 +505,78 @@
     /* ================== DOCK INFERIOR (MÓVIL) ================== */
     .mobile-dock {
       position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 84px;
-      background: rgba(255,247,224,0.96);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      bottom: 16px;
+      left: 16px;
+      right: 16px;
+      height: 72px;
+      background: var(--color-crema);
+      border-radius: var(--radius-pill);
       box-shadow: 0 -12px 32px rgba(0,0,0,0.55), 0 0 0 1px rgba(29,35,43,0.08);
       display: flex;
       align-items: center;
       justify-content: center;
       z-index: 1060;
-      padding: 0 8px;
+      padding: 8px 16px;
+      border: 1px solid rgba(29,35,43,0.06);
     }
 
     .dock-nav {
       display: flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 10px;
+      justify-content: space-around;
+      gap: 8px;
+      padding: 0;
       background: transparent;
       border-radius: var(--radius-pill);
       width: 100%;
-      max-width: 420px;
+      max-width: 520px;
     }
 
     .dock-btn {
-      width: 44px;
-      height: 40px;
-      border-radius: var(--radius-pill);
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
       border: none;
       background: transparent;
-      color: rgba(0,0,0,0.80);
+      color: rgba(0,0,0,0.55);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       transition: all 0.2s;
+      flex-shrink: 0;
     }
 
-    .dock-btn:hover { background: rgba(0,0,0,0.08); color: var(--color-oscuro); }
-    .dock-btn.active { background: var(--color-naranja); color: #fff; box-shadow: var(--shadow-md); transform: scale(1.05); }
-    .dock-btn.active .dock-icon { color: #fff; }
+    .dock-btn:hover { background: rgba(0,0,0,0.06); color: var(--color-oscuro); }
+
+    .dock-btn.active .dock-icon-wrap {
+      background: var(--color-naranja);
+    }
+
+    .dock-btn.active .dock-icon {
+      color: #fff;
+    }
+
+    .dock-icon-wrap {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
 
     .dock-icon {
-      font-size: 18px;
+      font-size: 17px;
       color: inherit;
     }
 
     .dock-profile {
-      width: 44px;
-      height: 40px;
-      border-radius: var(--radius-pill);
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
       border: none;
       background: transparent;
       display: flex;
@@ -564,21 +584,22 @@
       justify-content: center;
       cursor: pointer;
       transition: all 0.2s;
+      flex-shrink: 0;
     }
 
-    .dock-profile:hover { background: rgba(0,0,0,0.08); }
+    .dock-profile:hover { background: rgba(0,0,0,0.06); }
 
     .dock-avatar-wrap {
       position: relative;
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
     }
 
     .dock-avatar {
-      width: 30px;
-      height: 30px;
+      width: 32px;
+      height: 32px;
       border-radius: var(--radius-pill);
-      border: 2px solid #fff7e0;
+      border: 2px solid var(--color-crema);
       background: linear-gradient(to right top, var(--color-naranja-hover), var(--color-naranja), var(--color-gold));
       display: flex;
       align-items: center;
@@ -590,17 +611,17 @@
 
     .dock-dot {
       position: absolute;
-      bottom: 2px;
-      right: 2px;
-      width: 9px;
-      height: 9px;
+      bottom: 1px;
+      right: 1px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       background: #10b981;
-      border: 2px solid #fff7e0;
+      border: 2px solid var(--color-crema);
     }
 
     /* ================== MAIN ================== */
-    .main { margin-left: 74px; margin-top: 60px; height: calc(100vh - 60px); overflow-y auto; padding: var(--sp-xl) var(--sp-gap); background: var(--color-oscuro); }
+    .main { margin-left: 200px; margin-top: 60px; height: calc(100vh - 60px); overflow-y auto; padding: var(--sp-xl) var(--sp-gap); background: var(--color-oscuro); }
 
     /* ================== SHEET DE PERFIL ================== */
     .profile-overlay {
@@ -850,7 +871,7 @@
 
     @media (min-width: 993px) {
       .mobile-dock { display: none; }
-      .top-header { left: 74px; }
+      .top-header { left: 200px; }
       .main { padding-bottom: var(--sp-xl); }
     }
     .tab-content { display: none; }
@@ -1592,7 +1613,7 @@
     .top-header {
       position: fixed;
       top: 0;
-      left: 74px;
+      left: 200px;
       right: 0;
       height: 60px;
       background: var(--color-oscuro);

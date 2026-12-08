@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vicel-finanzas-v67'; // <-- Actualizado a v67 (navegación PC basada en maqueta SVG: header crema con logo PNG, rail lateral crema con íconos + texto en hover, sheet de perfil con avatar oscuro e iniciales naranja)
+const CACHE_NAME = 'vicel-finanzas-v69'; // <-- Actualizado a v69 (navegación móvil: dock inferior píldora crema con íconos distribuidos, círculo naranja en activo, header crema con logo centrado, fondo oscuro en contenido)
 const urlsToCache = [
   './',
   './index.html',

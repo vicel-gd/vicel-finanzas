@@ -62,37 +62,37 @@
   <aside class="rail" id="rail">
     <nav class="rail-nav">
       <button class="rail-btn active" data-tab="dashboard" aria-label="Resumen" title="Resumen">
-        <i class="bi bi-house-door rail-icon"></i>
+        <span class="rail-icon-wrap"><i class="bi bi-house-door rail-icon"></i></span>
         <span class="rail-label">Resumen</span>
       </button>
       <button class="rail-btn" data-tab="movements" aria-label="Movimientos" title="Movimientos">
-        <i class="bi bi-list-ul rail-icon"></i>
+        <span class="rail-icon-wrap"><i class="bi bi-list-ul rail-icon"></i></span>
         <span class="rail-label">Movimientos</span>
       </button>
       <button class="rail-btn" data-tab="loans" aria-label="Préstamos" title="Préstamos">
-        <i class="bi bi-cash-stack rail-icon"></i>
+        <span class="rail-icon-wrap"><i class="bi bi-cash-stack rail-icon"></i></span>
         <span class="rail-label">Préstamos</span>
       </button>
       <button class="rail-btn" data-tab="goals" aria-label="Metas" title="Metas">
-        <i class="bi bi-bullseye rail-icon"></i>
+        <span class="rail-icon-wrap"><i class="bi bi-bullseye rail-icon"></i></span>
         <span class="rail-label">Metas</span>
       </button>
       <button class="rail-btn" data-tab="stats" aria-label="Estadísticas" title="Estadísticas">
-        <i class="bi bi-bar-chart-line rail-icon"></i>
+        <span class="rail-icon-wrap"><i class="bi bi-bar-chart-line rail-icon"></i></span>
         <span class="rail-label">Estadísticas</span>
       </button>
       <button class="rail-btn" data-tab="categories" aria-label="Categorías" title="Categorías">
-        <i class="bi bi-tags rail-icon"></i>
+        <span class="rail-icon-wrap"><i class="bi bi-tags rail-icon"></i></span>
         <span class="rail-label">Categorías</span>
       </button>
       <button class="rail-btn" data-tab="settings" aria-label="Configuración" title="Configuración">
-        <i class="bi bi-gear rail-icon"></i>
+        <span class="rail-icon-wrap"><i class="bi bi-gear rail-icon"></i></span>
         <span class="rail-label">Configuración</span>
       </button>
     </nav>
     <div class="rail-bottom">
       <button class="rail-btn rail-home" id="railHomeBtn" aria-label="Inicio" title="Inicio" onclick="selectTab('dashboard'); closeProfileSheetIfOpen();">
-        <i class="bi bi-house-fill"></i>
+        <span class="rail-icon-wrap"><i class="bi bi-house-fill"></i></span>
       </button>
       <button class="rail-btn rail-profile" id="railProfileBtn" aria-label="Cuenta y Ajustes" title="Cuenta y Ajustes" onclick="toggleProfileSheet(event)">
         <div class="rail-avatar-wrap">
@@ -108,27 +108,25 @@
   <div class="mobile-dock" id="mobileDock">
     <nav class="dock-nav" aria-label="Navegación principal">
       <button class="dock-btn active" data-tab="dashboard" aria-label="Resumen" title="Resumen">
-        <i class="bi bi-house-door dock-icon"></i>
+        <span class="dock-icon-wrap active"><i class="bi bi-house-door dock-icon"></i></span>
       </button>
       <button class="dock-btn" data-tab="movements" aria-label="Movimientos" title="Movimientos">
-        <i class="bi bi-list-ul dock-icon"></i>
+        <span class="dock-icon-wrap"><i class="bi bi-list-ul dock-icon"></i></span>
       </button>
       <button class="dock-btn" data-tab="loans" aria-label="Préstamos" title="Préstamos">
-        <i class="bi bi-cash-stack dock-icon"></i>
+        <span class="dock-icon-wrap"><i class="bi bi-cash-stack dock-icon"></i></span>
       </button>
       <button class="dock-btn" data-tab="goals" aria-label="Metas" title="Metas">
-        <i class="bi bi-bullseye dock-icon"></i>
+        <span class="dock-icon-wrap"><i class="bi bi-bullseye dock-icon"></i></span>
       </button>
       <button class="dock-btn" data-tab="stats" aria-label="Estadísticas" title="Estadísticas">
-        <i class="bi bi-bar-chart-line dock-icon"></i>
+        <span class="dock-icon-wrap"><i class="bi bi-bar-chart-line dock-icon"></i></span>
       </button>
-      <button class="dock-btn dock-profile" id="dockProfileBtn" aria-label="Cuenta y Ajustes" title="Cuenta y Ajustes" onclick="toggleProfileSheet(event)">
-        <div class="dock-avatar-wrap">
-          <div class="dock-avatar" id="dockAvatar">
-            <span class="dock-initials" id="dockInitials">OS</span>
-          </div>
-          <span class="dock-dot" id="dockDot"></span>
-        </div>
+      <button class="dock-btn" data-tab="categories" aria-label="Categorías" title="Categorías">
+        <span class="dock-icon-wrap"><i class="bi bi-tags dock-icon"></i></span>
+      </button>
+      <button class="dock-btn" data-tab="settings" aria-label="Configuración" title="Configuración">
+        <span class="dock-icon-wrap"><i class="bi bi-gear dock-icon"></i></span>
       </button>
     </nav>
   </div>
