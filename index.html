@@ -39,28 +39,67 @@
 
   <div class="overlay" id="sidebarOverlay"></div>
 
-  <!-- ================== RAIL LATERAL (PC) ================== -->
+  <!-- ================== HEADER SUPERIOR (CREMA) ================== -->
+  <header class="top-header" id="topHeader">
+    <div class="header-left">
+      <button class="btn-eye" id="btnEye" onclick="togglePrivacy()" title="Ocultar montos" aria-label="Ocultar montos">
+        <i class="bi bi-eye-fill eye-icon"></i>
+      </button>
+    </div>
+    <div class="header-center">
+      <img src="logo-vicel.png" alt="VICEL" class="header-logo-img" />
+    </div>
+    <div class="header-right">
+      <div class="plus-wrapper" id="plusWrapper">
+        <button class="btn-add" id="btnAdd" onclick="handlePlusClick(event)" title="Agregar" aria-label="Agregar">
+          <i class="bi bi-plus plus-icon"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================== RAIL LATERAL (PC) - PÍLDORAS CREMA ================== -->
   <aside class="rail" id="rail">
-    <div class="rail-items">
+    <nav class="rail-nav">
       <button class="rail-btn active" data-tab="dashboard" aria-label="Resumen" title="Resumen">
         <i class="bi bi-house-door rail-icon"></i>
+        <span class="rail-label">Resumen</span>
       </button>
       <button class="rail-btn" data-tab="movements" aria-label="Movimientos" title="Movimientos">
         <i class="bi bi-list-ul rail-icon"></i>
+        <span class="rail-label">Movimientos</span>
       </button>
       <button class="rail-btn" data-tab="loans" aria-label="Préstamos" title="Préstamos">
         <i class="bi bi-cash-stack rail-icon"></i>
+        <span class="rail-label">Préstamos</span>
       </button>
       <button class="rail-btn" data-tab="goals" aria-label="Metas" title="Metas">
         <i class="bi bi-bullseye rail-icon"></i>
+        <span class="rail-label">Metas</span>
       </button>
       <button class="rail-btn" data-tab="stats" aria-label="Estadísticas" title="Estadísticas">
         <i class="bi bi-bar-chart-line rail-icon"></i>
+        <span class="rail-label">Estadísticas</span>
       </button>
-    </div>
-    <div class="rail-bottom">
-      <button class="rail-btn rail-config" id="railConfigBtn" aria-label="Configuración" title="Configuración" onclick="selectTab('configuracion'); closeProfileSheetIfOpen();">
+      <button class="rail-btn" data-tab="categories" aria-label="Categorías" title="Categorías">
+        <i class="bi bi-tags rail-icon"></i>
+        <span class="rail-label">Categorías</span>
+      </button>
+      <button class="rail-btn" data-tab="settings" aria-label="Configuración" title="Configuración">
         <i class="bi bi-gear rail-icon"></i>
+        <span class="rail-label">Configuración</span>
+      </button>
+    </nav>
+    <div class="rail-bottom">
+      <button class="rail-btn rail-home" id="railHomeBtn" aria-label="Inicio" title="Inicio" onclick="selectTab('dashboard'); closeProfileSheetIfOpen();">
+        <i class="bi bi-house-fill"></i>
+      </button>
+      <button class="rail-btn rail-profile" id="railProfileBtn" aria-label="Cuenta y Ajustes" title="Cuenta y Ajustes" onclick="toggleProfileSheet(event)">
+        <div class="rail-avatar-wrap">
+          <div class="rail-avatar" id="railAvatar">
+            <span class="rail-initials" id="railInitials">OS</span>
+          </div>
+        </div>
       </button>
     </div>
   </aside>
