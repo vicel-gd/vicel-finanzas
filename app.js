@@ -2973,6 +2973,11 @@
       if (backdrop) backdrop.classList.remove('visible');
     }
 
+    function closeProfileSheetIfOpen() {
+      const overlay = document.getElementById('profileOverlay');
+      if (overlay) overlay.classList.remove('active');
+    }
+
     function toggleProfileSheet(e) {
       if (e) e.stopPropagation();
       const overlay = document.getElementById('profileOverlay');

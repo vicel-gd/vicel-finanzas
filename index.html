@@ -59,13 +59,8 @@
       </button>
     </div>
     <div class="rail-bottom">
-      <button class="rail-btn rail-profile" id="railProfileBtn" aria-label="Cuenta y Ajustes" title="Cuenta y Ajustes" onclick="toggleProfileSheet(event)">
-        <div class="rail-avatar-wrap">
-          <div class="rail-avatar" id="railAvatar">
-            <span class="rail-initials" id="railInitials">OS</span>
-          </div>
-          <span class="rail-dot" id="railDot"></span>
-        </div>
+      <button class="rail-btn rail-config" id="railConfigBtn" aria-label="Configuración" title="Configuración" onclick="selectTab('configuracion'); closeProfileSheetIfOpen();">
+        <i class="bi bi-gear rail-icon"></i>
       </button>
     </div>
   </aside>

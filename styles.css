@@ -286,8 +286,8 @@
     }
 
     .header-logo-img {
-      width: 44px;
-      height: 44px;
+      width: 56px;
+      height: 56px;
       flex-shrink: 0;
       object-fit: contain;
     }
@@ -605,11 +605,11 @@
       height: 40px;
       border-radius: var(--radius-pill);
       border: 2px solid var(--color-crema);
-      background: linear-gradient(to right top, var(--color-naranja-hover), var(--color-naranja), var(--color-gold));
+      background: var(--color-oscuro);
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #fff;
+      color: var(--color-naranja);
       font-weight: 700;
       font-size: 14px;
     }
