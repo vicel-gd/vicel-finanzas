@@ -2847,8 +2847,8 @@
     function setupTabs() {
       const btnAdd = document.getElementById('btnAdd');
       const btnEye = document.getElementById('btnEye');
-      const headerTitle = document.getElementById('headerTitle');
       const plusPopover = document.getElementById('plusPopover');
+      const plusBackdrop = document.getElementById('plusBackdrop');
       const plusWrapper = document.getElementById('plusWrapper');
 
       // Todas las pestañas: rail (desktop) + dock (móvil)
@@ -2858,17 +2858,6 @@
       ];
 
       function updateHeader(tab) {
-        const titles = {
-          dashboard: 'Resumen',
-          movements: 'Movimientos',
-          loans: 'Préstamos',
-          goals: 'Metas',
-          stats: 'Estadísticas',
-          categories: 'Categorías',
-          settings: 'Configuración'
-        };
-        if (headerTitle) headerTitle.textContent = titles[tab] || tab;
-
         // Mostrar/ocultar botón + según pestaña (oculto en Estadísticas, Categorías, Configuración)
         if (btnAdd && plusWrapper) {
           if (tab === 'dashboard' || tab === 'movements' || tab === 'loans' || tab === 'goals') {
@@ -2946,6 +2935,7 @@
               closePlusPopover();
             } else {
               plusPopover.classList.add('visible');
+              plusBackdrop.classList.add('visible');
               const rect = btnAdd.getBoundingClientRect();
               plusPopover.style.top = (rect.bottom + 8) + 'px';
               plusPopover.style.right = (window.innerWidth - rect.right + 12) + 'px';
@@ -2970,7 +2960,7 @@
 
       // Cerrar popover al hacer clic fuera
       document.addEventListener('click', (e) => {
-        if (!plusPopover.contains(e.target) && !btnAdd?.contains(e.target)) {
+        if (!plusPopover.contains(e.target) && !btnAdd?.contains(e.target) && !plusBackdrop?.contains(e.target)) {
           closePlusPopover();
         }
       });
@@ -2978,7 +2968,9 @@
 
     function closePlusPopover() {
       const popover = document.getElementById('plusPopover');
+      const backdrop = document.getElementById('plusBackdrop');
       if (popover) popover.classList.remove('visible');
+      if (backdrop) backdrop.classList.remove('visible');
     }
 
     function toggleProfileSheet(e) {
