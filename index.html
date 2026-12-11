@@ -2,719 +2,927 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#050507" />
   <title>VICEL Finanzas</title>
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#e2781f" />
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png" />
-  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="VICEL" />
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/dexie@3.2.4/dist/dexie.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <script src="https://accounts.google.com/gsi/client"></script>
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,900;1,600&family=Public+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <!-- Google Identity Services (OAuth) -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <!-- GSAP Core -->
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <!-- GSAP ScrollTrigger -->
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <!-- Lenis (smooth scroll) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.3.9/bundled/lenis.min.js"></script>
+  <!-- Dexie (IndexedDB wrapper) -->
+  <script defer src="https://unpkg.com/dexie@3.2.4/dist/dexie.min.js"></script>
+  <!-- Chart.js -->
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- jsPDF -->
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <!-- SortableJS (drag & drop categorías) -->
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+  <!-- App modules (ES modules) -->
+  <script type="module" defer src="js/config.js"></script>
+  <script type="module" defer src="js/db.js"></script>
+  <script type="module" defer src="js/auth.js"></script>
+  <script type="module" defer src="js/animations.js"></script>
+  <script type="module" defer src="js/app.js"></script>
 </head>
-
 <body>
-
-  <div id="syncToast" class="sync-toast">
-    <div id="syncToastIcon"></div>
-    <span id="syncToastText"></span>
-  </div>
-
-  <div id="landingPage">
-    <img src="logo-vicel.png" alt="VICEL Finanzas" class="logo-img" />
-    <div class="subtitle">FINANZAS</div>
-    <button class="btn-landing" id="btnLoginLanding">Iniciar sesión</button>
-    <button class="btn-landing-outline" id="btnTrialLanding">Iniciar prueba</button>
-  </div>
-
-  <button class="privacy-toggle-btn" id="privacyToggle" onclick="togglePrivacy()" title="Ocultar números" aria-label="Ocultar números" type="button">
-    <i class="bi bi-eye-fill"></i>
-  </button>
-
-  <div class="overlay" id="sidebarOverlay"></div>
-
-  <aside class="sidebar" id="sidebar">
-    <div class="logo"><img src="logo-vicel.png" alt="VICEL" class="logo-sidebar" /></div>
-    <div class="auth-section" id="authSection">
-      <div id="authStatusIndicator" style="display:none;">
-        <div class="auth-status"><i class="bi bi-check-circle-fill"></i> Sesión iniciada</div>
-        <div class="sync-pill" id="syncPill">Conectado a Drive</div>
+  <!-- ========================================================================
+       PANTALLA DE BIENVENIDA (Landing)
+       ======================================================================== -->
+  <section id="landing" class="landing">
+    <div class="landing__bg"></div>
+    <div class="landing__overlay"></div>
+    <div class="landing__content">
+      <div class="landing__badge">VICEL FINANZAS</div>
+      <div class="landing__logo">
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="64" height="64" rx="16" fill="url(#landingGrad)"/>
+          <defs>
+            <linearGradient id="landingGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#d4af37"/>
+              <stop offset="100%" stop-color="#b8860b"/>
+            </linearGradient>
+          </defs>
+          <path d="M16 20h32v24H16z" fill="#050507" opacity="0.9"/>
+          <path d="M20 24h24v16H20z" fill="#d4af37"/>
+          <path d="M28 28h8v8h-8z" fill="#050507"/>
+        </svg>
       </div>
-      <div id="authButtons">
-        <button class="btn-google-login" onclick="loginWithGoogle()">
-          <i class="bi bi-google"></i> Iniciar sesión
+      <h1 class="landing__title">FINANZAS</h1>
+      <p class="landing__subtitle">Tus cuentas, siempre bajo control.</p>
+      <div class="landing__actions">
+        <button id="btnLogin" class="btn btn--primary btn--google">
+          <svg width="18" height="18" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-5.02 3.28-8.31zM12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.19v2.85c3.14 2.49 7.22 4.01 11.81 4.01M12 5.38c-1.1 0-2.15.28-3.05.82l2.69 2.86c.57-.52 1.36-.84 2.21-.84 2.6 0 4.71 2.11 5.27 4.82h3.57v-2.85c-3.56-2.72-8.02-4.41-12.3-4.81zm2.21 12.06c.98-.66 2.23-1.06 3.71-1.06 1.48 0 2.73.4 3.71 1.06v2.77c-1.17-.78-1.95-1.94-2.21-3.31h-5.21z"/>
+            <path fill="#34A853" d="M12 20.49c-4.97 0-9-3.63-9-8.11 0-1.43.3-2.76.8-3.96l4.68-1.16c-.67-1.61-.28-3.58 1.08-4.87l2.75-2.74c2.2-.23 4.38.33 5.88 1.58l2.71-2.58C17.37 4.8 14.85 3 12 3c-5.52 0-10 4.08-10 9.11 0 4.99 4.48 9.11 10 9.11 1.79 0 3.45-.49 4.9-1.35l-2.71 2.59C13.52 20.13 12.78 20.49 12 20.49z"/>
+            <path fill="#FBBC05" d="M12 2c5.52 0 10 4.08 10 9.11 0 1.43-.3 2.76-.8 3.96l-4.68 1.16c.67 1.61.28 3.58-1.08 4.87l-2.75 2.74c-2.2.23-4.38-.33-5.88-1.58l-2.71 2.58c-1.45 1.36-3.97 1.36-5.42 0l2.71-2.58C8.55 17.49 11.07 19 12 19c2.78 0 5.21-1.09 7.06-2.95L12 7.03z"/>
+            <path fill="#EA4335" d="M12 12.38c-1.48 0-2.73-.4-3.71-1.06l-2.69 2.86c.9.54 1.95.82 3.05.82 2.28 0 4.42-.68 6.16-1.88l-3.57 2.77C17.46 22.02 19.95 23 22.82 23c4.59 0 8.67-1.52 11.81-4.01V18.45c-3.14 2.49-7.22 4.01-11.81 4.01-2.48 0-4.71-.4-6.7-1.06v-2.77z"/>
+          </svg>
+          Iniciar sesión con Google
+        </button>
+        <button id="btnTrial" class="btn btn--secondary">Iniciar prueba</button>
+      </div>
+      <p class="landing__footer">Modo prueba: datos precargados sin sincronización en la nube.</p>
+    </div>
+    <div class="landing__float"></div>
+  </section>
+
+  <!-- ========================================================================
+       APLICACIÓN PRINCIPAL (oculta hasta autenticarse / iniciar prueba)
+       ======================================================================== -->
+  <div id="app" class="app" hidden>
+    <!-- Sidebar / Rail escritorio -->
+    <nav id="sidebar" class="sidebar">
+      <div class="sidebar__brand">
+        <div class="sidebar__mark">V</div>
+        <span class="sidebar__name">VICEL Finanzas</span>
+      </div>
+      <div class="sidebar__nav" id="sidebarNav">
+        <button class="nav-item nav-item--active" data-section="resumen" aria-pressed="true">
+          <span class="nav-item__icon">📊</span>
+          <span class="nav-item__label">Resumen</span>
+        </button>
+        <button class="nav-item" data-section="movimientos" aria-pressed="false">
+          <span class="nav-item__icon">💳</span>
+          <span class="nav-item__label">Movimientos</span>
+        </button>
+        <button class="nav-item" data-section="prestamos" aria-pressed="false">
+          <span class="nav-item__icon">🤝</span>
+          <span class="nav-item__label">Préstamos</span>
+        </button>
+        <button class="nav-item" data-section="metas" aria-pressed="false">
+          <span class="nav-item__icon">🎯</span>
+          <span class="nav-item__label">Metas</span>
+        </button>
+        <button class="nav-item" data-section="estadisticas" aria-pressed="false">
+          <span class="nav-item__icon">📈</span>
+          <span class="nav-item__label">Estadísticas</span>
+        </button>
+        <button class="nav-item" data-section="categorias" aria-pressed="false">
+          <span class="nav-item__icon">🏷️</span>
+          <span class="nav-item__label">Categorías</span>
+        </button>
+        <button class="nav-item" data-section="configuracion" aria-pressed="false">
+          <span class="nav-item__icon">⚙️</span>
+          <span class="nav-item__label">Configuración</span>
         </button>
       </div>
-    </div>
-    <nav class="nav">
-      <button class="nav-item active" data-tab="dashboard"><i class="bi bi-house-door"></i> Resumen</button>
-      <button class="nav-item" data-tab="movements"><i class="bi bi-list-ul"></i> Movimientos</button>
-      <button class="nav-item" data-tab="loans"><i class="bi bi-cash-stack"></i> Préstamos</button>
-      <button class="nav-item" data-tab="goals"><i class="bi bi-bullseye"></i> Metas</button>
-      <button class="nav-item" data-tab="stats"><i class="bi bi-bar-chart-line"></i> Estadísticas</button>
-      <button class="nav-item" data-tab="categories"><i class="bi bi-tags"></i> Categorías</button>
-      <button class="nav-item" data-tab="settings"><i class="bi bi-gear"></i> Configuración</button>
+      <div class="sidebar__footer">
+        <button id="btnProfile" class="nav-item nav-item--profile" aria-expanded="false">
+          <span class="nav-item__icon">👤</span>
+          <span class="nav-item__label">Perfil</span>
+        </button>
+      </div>
     </nav>
-    <div class="logout-container" id="logoutContainer" style="display:none;">
-      <button class="btn-google-logout" onclick="logout()">Cerrar sesión</button>
-    </div>
-  </aside>
 
-  <main class="main" id="mainContent" style="display:none;">
-    <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú"><i class="bi bi-list"></i></button>
+    <!-- Dock móvil -->
+    <nav id="mobileDock" class="mobile-dock">
+      <button class="dock-item dock-item--active" data-section="resumen" aria-pressed="true">📊</button>
+      <button class="dock-item" data-section="movimientos" aria-pressed="false">💳</button>
+      <button class="dock-item" data-section="prestamos" aria-pressed="false">🤝</button>
+      <button class="dock-item" data-section="metas" aria-pressed="false">🎯</button>
+      <button class="dock-item" data-section="estadisticas" aria-pressed="false">📈</button>
+      <button class="dock-item" data-section="categorias" aria-pressed="false">🏷️</button>
+      <button class="dock-item" data-section="configuracion" aria-pressed="false">⚙️</button>
+      <button class="dock-item dock-item--profile" id="btnProfileMobile" aria-expanded="false">👤</button>
+    </nav>
 
-    <div id="tab-dashboard" class="tab-content active">
-      <h1 class="page-title">RESUMEN</h1>
-      <div class="summary-grid">
-        <div class="category-list" id="categoryList"></div>
-        <div class="balance-cards">
-          <div class="card-balance">
-            <div class="label">SALDO LÍQUIDO</div>
-            <div class="value" id="liquidBalance">0,00$</div>
+    <!-- Hoja de perfil (sheet) -->
+    <div id="profileSheet" class="profile-sheet" hidden>
+      <div class="profile-sheet__backdrop" id="profileBackdrop"></div>
+      <div class="profile-sheet__panel">
+        <button class="profile-sheet__close" id="profileClose">✕</button>
+        <div class="profile-sheet__header">
+          <div class="profile-sheet__avatar">U</div>
+          <div class="profile-sheet__info">
+            <div class="profile-sheet__name" id="profileName">Usuario</div>
+            <div class="profile-sheet__status" id="profileStatus">Sesión iniciada</div>
           </div>
-          
-          <div class="card-balance" style="padding: 20px 28px;">
-            <div class="d-flex justify-content-between mb-2 align-items-center">
-               <span class="label" style="margin:0; color: var(--color-positivo); font-size: 13px;">POR COBRAR (A favor)</span>
-               <span class="fw-bold" id="totalReceivable" style="color: var(--color-positivo); font-size: 20px;">0,00$</span>
+        </div>
+        <div class="profile-sheet__drive" id="profileDriveRow">
+          <span class="drive-dot" id="driveDot"></span>
+          <span id="driveText">Conectado a Drive</span>
+        </div>
+        <div class="profile-sheet__actions">
+          <button class="sheet-action" id="sheetEditProfile">Editar perfil</button>
+          <button class="sheet-action" id="sheetCategorias">Categorías</button>
+          <button class="sheet-action" id="sheetConfig">Configuración</button>
+          <button class="sheet-action sheet-action--danger" id="sheetLogout">Cerrar sesión</button>
+        </div>
+        <div class="profile-sheet__version" id="profileVersion">v1.0.0 · PWA</div>
+      </div>
+    </div>
+
+    <!-- Contenido principal -->
+    <main id="main" class="main">
+      <!-- Resumen -->
+      <section id="section-resumen" class="section section--active">
+        <header class="section-header">
+          <h2 class="section-title">Resumen</h2>
+          <button id="btnAddResumen" class="fab fab--section" title="Agregar movimiento">+</button>
+        </header>
+        <div class="dashboard-grid">
+          <!-- KPI Cards -->
+          <div class="kpi kpi--saldo">
+            <div class="kpi__label">Saldo líquido</div>
+            <div class="kpi__value" id="kpiSaldo">0,00$</div>
+          </div>
+          <div class="kpi kpi--cobrar">
+            <div class="kpi__label">Por cobrar</div>
+            <div class="kpi__value" id="kpiCobrar">0,00$</div>
+          </div>
+          <div class="kpi kpi--pagar">
+            <div class="kpi__label">Por pagar</div>
+            <div class="kpi__value" id="kpiPagar">0,00$</div>
+          </div>
+          <div class="kpi kpi--patrimonio">
+            <div class="kpi__label">Patrimonio neto</div>
+            <div class="kpi__value" id="kpiPatrimonio">0,00$</div>
+          </div>
+        </div>
+
+        <!-- Gráfico dona -->
+        <div class="card card--chart">
+          <div class="card__header">
+            <h3 class="card__title">Distribución por categoría</h3>
+            <button id="btnToggleDona" class="btn--icon" title="Ocultar gráfico">👁️</button>
+          </div>
+          <div class="card__body">
+            <div id="privacyPlaceholderDona" class="privacy-placeholder" hidden>Datos ocultos por privacidad</div>
+            <canvas id="chartDona" height="240"></canvas>
+          </div>
+        </div>
+
+        <!-- Categorías con saldo -->
+        <div class="card card--categories">
+          <div class="card__header">
+            <h3 class="card__title">Categorías</h3>
+          </div>
+          <div class="card__body" id="categoriesList">
+            <!-- cargado por JS -->
+          </div>
+        </div>
+
+        <!-- Cuentas con verificación -->
+        <div class="card card--accounts">
+          <div class="card__header">
+            <h3 class="card__title">Cuentas</h3>
+          </div>
+          <div class="card__body" id="accountsList">
+            <!-- cargado por JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Movimientos -->
+      <section id="section-movimientos" class="section">
+        <header class="section-header section-header--toolbar">
+          <h2 class="section-title">Movimientos</h2>
+          <div class="toolbar">
+            <button id="btnAddMov" class="fab fab--toolbar" title="Agregar movimiento">+</button>
+            <div class="filters">
+              <select id="filtroTipo" class="select">
+                <option value="todos">Todos</option>
+                <option value="ingreso">Ingresos</option>
+                <option value="egreso">Egresos</option>
+              </select>
+              <select id="filtroCategoria" class="select">
+                <option value="">Todas categorías</option>
+              </select>
+              <select id="filtroCuenta" class="select">
+                <option value="">Todas cuentas</option>
+              </select>
+              <input type="text" id="buscarDesc" class="input input--sm" placeholder="Buscar descripción..." />
             </div>
-            <div class="d-flex justify-content-between mb-2 align-items-center">
-               <span class="label" style="margin:0; color: var(--color-negativo); font-size: 13px;">POR PAGAR (Deudas)</span>
-               <span class="fw-bold" id="totalPayable" style="color: var(--color-negativo); font-size: 20px;">0,00$</span>
-            </div>
-            <hr style="margin: 12px 0; border-color: rgba(0,0,0,0.1);">
-            <div class="d-flex justify-content-between align-items-end">
-               <span class="label" style="margin:0; font-size: 14px;">PATRIMONIO NETO</span>
-               <span class="value" id="netWorth" style="font-size: 36px;">0,00$</span>
-            </div>
-          </div>
-
-          <div class="card-balance">
-            <div class="sub-cards" id="accountBalances"></div>
-            <div id="verificationTotalContainer"></div>
-          </div>
-          
-          <div class="chart-container">
-            <canvas id="chartCanvas"></canvas>
-            <div class="chart-privacy-placeholder" id="chartPrivacyPlaceholder" style="display:none;">
-              <i class="bi bi-eye-slash-fill"></i>
-              <p>Datos ocultos por privacidad</p>
+            <div class="month-nav">
+              <button id="mesAnterior" class="btn--icon">‹</button>
+              <span id="labelMes" class="month-label">Enero 2024</span>
+              <button id="mesSiguiente" class="btn--icon">›</button>
+              <button id="btnCalendario" class="btn--icon" title="Elegir mes">📅</button>
+              <button id="btnVerTodos" class="btn--ghost">Ver todos</button>
+              <button id="btnLimpiarFiltros" class="btn--ghost btn--ghost--small">Limpiar filtros</button>
             </div>
           </div>
-        </div>
-      </div>
-    </div>
-
-    <div id="tab-movements" class="tab-content">
-      <div class="section-header">
-        <h2>Movimientos</h2>
-        <div class="d-flex gap-2 align-items-center flex-wrap">
-          <button class="btn-primary-custom" onclick="openAddMovement()"><i class="bi bi-plus-lg"></i> Nuevo</button>
-          
-          <div class="dropdown">
-            <button class="btn-action-secondary" type="button" data-bs-toggle="dropdown" data-bs-offset='[0, 10]' aria-expanded="false" aria-label="Más opciones">
-              <i class="bi bi-three-dots-vertical"></i>
-            </button>
-            <ul class="dropdown-menu dropdown-menu-end custom-dropdown-menu">
-              <li>
-                <button class="dropdown-item" onclick="openAddSplitMovement()">
-                  <i class="bi bi-distribute-horizontal"></i> Dividido
-                </button>
-              </li>
-              <li>
-                <button class="dropdown-item" onclick="openAddRedondeo()">
-                  <i class="bi bi-arrow-left-right"></i> Redondeo
-                </button>
-              </li>
-              <li>
-                <button class="dropdown-item" onclick="openAddIntercambio()">
-                  <i class="bi bi-shuffle"></i> Intercambiar
-                </button>
-              </li>
-            </ul>
+        </header>
+        <div class="card card--list full-height">
+          <div class="card__body" id="movementsList">
+            <!-- movimientos renderizados por JS -->
           </div>
         </div>
-      </div>
-      <div class="filter-grid">
-        <div class="filter-item">
-          <label>Tipo</label>
-          <select id="filterType" class="form-select">
-            <option value="all">Todos</option>
-            <option value="ingreso">Ingresos</option>
-            <option value="egreso">Egresos</option>
-          </select>
-        </div>
-        <div class="filter-item">
-          <label>Categoría</label>
-          <select id="filterCategory" class="form-select">
-            <option value="all">Todas</option>
-          </select>
-        </div>
-        <div class="filter-item">
-          <label>Cuenta</label>
-          <select id="filterAccount" class="form-select">
-            <option value="all">Todas</option>
-          </select>
-        </div>
-        <div class="filter-item">
-          <label>Buscar</label>
-          <input type="text" id="filterSearch" class="form-control" placeholder="Ej: supermercado, gasolina..." />
-        </div>
-        <div class="filter-item">
-          <label>&nbsp;</label>
-          <div class="month-nav">
-            <button class="btn btn-outline-light btn-sm" onclick="changeMonth(-1)" id="prevMonthBtn" aria-label="Mes anterior"><i class="bi bi-chevron-left"></i></button>
-            <span id="currentMonthLabel" class="fw-bold">Enero 2026</span>
-            <button class="btn btn-outline-light btn-sm" onclick="changeMonth(1)" id="nextMonthBtn" aria-label="Mes siguiente"><i class="bi bi-chevron-right"></i></button>
-            <button class="btn-calendar" id="btnCalendarMovements" onclick="openMovementsCalendar()" title="Ir a un mes específico"><i class="bi bi-calendar3"></i></button>
-            <button class="btn-show-all" id="showAllBtn" onclick="toggleShowAll()">Ver todos</button>
+      </section>
+
+      <!-- Préstamos -->
+      <section id="section-prestamos" class="section">
+        <header class="section-header section-header--toolbar">
+          <h2 class="section-title">Préstamos</h2>
+          <button id="btnAddPrestamo" class="fab fab--toolbar" title="Nuevo préstamo">+</button>
+        </header>
+        <div class="loan-grid">
+          <div class="card card--loans-totals">
+            <div class="card__body">
+              <h3 class="card__title">Totales por persona</h3>
+              <div id="loanTotalsList" class="loan-totals-list">
+                <!-- renderizado por JS -->
+              </div>
+            </div>
           </div>
-          <button class="btn btn-outline-light btn-sm" onclick="clearFilters()">Limpiar</button>
-        </div>
-      </div>
-      <div id="movementsList"></div>
-    </div>
-
-    <div id="tab-loans" class="tab-content">
-      <div class="section-header">
-        <h2>Préstamos</h2>
-        <button class="btn-primary-custom" onclick="openAddLoan()"><i class="bi bi-plus-lg"></i> Nuevo</button>
-      </div>
-      <div class="filter-grid">
-        <div class="filter-item">
-          <label>Buscar</label>
-          <input type="text" id="loanSearchPerson" class="form-control" placeholder="Nombre de la persona..." />
-        </div>
-      </div>
-
-      <div class="mb-4">
-        <h5 class="text-white-50 text-uppercase fw-bold mb-3" style="letter-spacing: 1.5px;">Totales por persona</h5>
-        <div id="personTotalsList" class="row g-3"></div>
-      </div>
-
-      <div class="row g-4">
-        <div class="col-md-6">
-          <h5 class="text-white-50 text-uppercase fw-bold mb-3">Pendientes</h5>
-          <div id="pendingLoansList"></div>
-        </div>
-        <div class="col-md-6">
-          <h5 class="text-white-50 text-uppercase fw-bold mb-3">Pagados</h5>
-          <div class="month-nav loans-month-nav">
-            <button class="btn btn-outline-light btn-sm" onclick="changePaidMonth(-1)" id="prevPaidMonthBtn" aria-label="Mes anterior"><i class="bi bi-chevron-left"></i></button>
-            <span id="paidMonthLabel" class="fw-bold">Enero 2026</span>
-            <button class="btn btn-outline-light btn-sm" onclick="changePaidMonth(1)" id="nextPaidMonthBtn" aria-label="Mes siguiente"><i class="bi bi-chevron-right"></i></button>
-            <button class="btn-calendar" id="btnCalendarPaidLoans" onclick="openPaidLoansCalendar()" title="Ir a un mes específico"><i class="bi bi-calendar3"></i></button>
-          </div>
-          <div id="paidLoansList"></div>
-        </div>
-      </div>
-    </div>
-
-    <div id="tab-goals" class="tab-content">
-      <div class="section-header">
-        <h2>Metas</h2>
-        <button class="btn-primary-custom" onclick="openAddGoal()"><i class="bi bi-plus-lg"></i> Nuevo</button>
-      </div>
-      <div class="row g-4" id="goalsList"></div>
-    </div>
-
-    <div id="tab-stats" class="tab-content">
-      <div class="section-header">
-        <h2>Estadísticas</h2>
-        <div class="stats-month-nav">
-          <button type="button" onclick="changeStatsMonth(-1)" title="Mes anterior" aria-label="Mes anterior"><i class="bi bi-chevron-left"></i></button>
-          <span class="stats-month-label" id="statsMonthLabel">—</span>
-          <button type="button" onclick="changeStatsMonth(1)" title="Mes siguiente" aria-label="Mes siguiente"><i class="bi bi-chevron-right"></i></button>
-        </div>
-      </div>
-
-      <div class="stats-cards">
-        <div class="stats-card gastado">
-          <div class="stats-label">Gastado</div>
-          <div class="stats-value" id="statsTotalGastado">0,00$</div>
-        </div>
-        <div class="stats-card ingresado">
-          <div class="stats-label">Ingresado</div>
-          <div class="stats-value" id="statsTotalIngresado">0,00$</div>
-        </div>
-        <div class="stats-card balance">
-          <div class="stats-label">Balance</div>
-          <div class="stats-value positive" id="statsBalance">0,00$</div>
-        </div>
-        <div class="stats-card promedio">
-          <div class="stats-label">Promedio diario</div>
-          <div class="stats-value" id="statsPromedio">0,00$</div>
-        </div>
-      </div>
-
-      <div class="stats-comparison neutral" id="statsComparison">
-        <i class="bi bi-info-circle"></i> Cargando comparación...
-      </div>
-
-      <ul class="nav nav-tabs custom-stats-tabs" id="statsTabs" role="tablist">
-        <li class="nav-item" role="presentation">
-          <button class="nav-link active" id="btn-tab-resumen" data-bs-toggle="tab" data-bs-target="#pane-resumen" type="button" role="tab" aria-controls="pane-resumen" aria-selected="true">Resumen Visual</button>
-        </li>
-        <li class="nav-item" role="presentation">
-          <button class="nav-link" id="btn-tab-ranking" data-bs-toggle="tab" data-bs-target="#pane-ranking" type="button" role="tab" aria-controls="pane-ranking" aria-selected="false">Ranking de Categorías</button>
-        </li>
-        <li class="nav-item" role="presentation">
-          <button class="nav-link" id="btn-tab-top5" data-bs-toggle="tab" data-bs-target="#pane-top5" type="button" role="tab" aria-controls="pane-top5" aria-selected="false">Top 5 Gastos</button>
-        </li>
-      </ul>
-
-      <div class="stats-tab-content" id="statsTabContent">
-        <div class="stats-subtab-pane active show" id="pane-resumen" role="tabpanel" aria-labelledby="btn-tab-resumen">
-          <div class="stats-chart-row">
-            <div class="stats-chart-container">
-              <div class="stats-chart-title">Gastos por categoría</div>
-              <div class="stats-chart-canvas">
-                <canvas id="statsChartDona"></canvas>
-                <div class="chart-privacy-placeholder" id="statsChartDonaPrivacy" style="display:none;">
-                  <i class="bi bi-eye-slash-fill"></i>
-                  <p>Datos ocultos por privacidad</p>
+          <div class="card card--loans-list">
+            <div class="card__header">
+              <h3 class="card__title">Préstamos</h3>
+              <div class="loan-filter">
+                <input type="text" id="buscarPrestamo" class="input input--sm" placeholder="Buscar persona..." />
+                <div class="month-nav">
+                  <button id="mesAnteriorP" class="btn--icon">‹</button>
+                  <span id="labelMesP" class="month-label">Enero 2024</span>
+                  <button id="mesSiguienteP" class="btn--icon">›</button>
+                  <button id="btnCalendarioP" class="btn--icon" title="Elegir mes">📅</button>
                 </div>
               </div>
             </div>
-            <div class="stats-chart-container">
-              <div class="stats-chart-title">Gastos por día del mes</div>
-              <div class="stats-chart-canvas">
-                <canvas id="statsChartDias"></canvas>
-                <div class="chart-privacy-placeholder" id="statsChartDiasPrivacy" style="display:none;">
-                  <i class="bi bi-eye-slash-fill"></i>
-                  <p>Datos ocultos por privacidad</p>
-                </div>
+            <div class="card__body" id="loansList">
+              <!-- renderizado por JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Metas -->
+      <section id="section-metas" class="section">
+        <header class="section-header section-header--toolbar">
+          <h2 class="section-title">Metas</h2>
+          <button id="btnAddMeta" class="fab fab--toolbar" title="Nueva meta">+</button>
+        </header>
+        <div class="card card--goals full-height">
+          <div class="card__body" id="goalsList">
+            <!-- renderizado por JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Estadísticas -->
+      <section id="section-estadisticas" class="section">
+        <header class="section-header section-header--toolbar">
+          <h2 class="section-title">Estadísticas</h2>
+          <div class="toolbar">
+            <div class="month-nav">
+              <button id="mesAnteriorS" class="btn--icon">‹</button>
+              <span id="labelMesS" class="month-label">Enero 2024</span>
+              <button id="mesSiguienteS" class="btn--icon">›</button>
+              <button id="btnCalendarioS" class="btn--icon" title="Elegir mes">📅</button>
+            </div>
+          </div>
+        </header>
+
+        <!-- Tarjetas resumen -->
+        <div class="stats-cards">
+          <div class="stat-card stat-card--gasto">
+            <div class="stat__label">Gastado</div>
+            <div class="stat__value" id="statGasto">0,00$</div>
+          </div>
+          <div class="stat-card stat-card--ingreso">
+            <div class="stat__label">Ingresado</div>
+            <div class="stat__value" id="statIngreso">0,00$</div>
+          </div>
+          <div class="stat-card stat-card--balance">
+            <div class="stat__label">Balance</div>
+            <div class="stat__value" id="statBalance">0,00$</div>
+          </div>
+          <div class="stat-card stat-card--promedio">
+            <div class="stat__label">Promedio diario</div>
+            <div class="stat__value" id="statPromedio">0,00$</div>
+          </div>
+        </div>
+
+        <!-- Comparativa mensual -->
+        <div class="card card--comparative">
+          <div class="card__body">
+            <h3 class="card__title">Comparativa mensual</h3>
+            <div id="comparativeText" class="comparative">--</div>
+          </div>
+        </div>
+
+        <!-- Subtabs -->
+        <div class="subtabs">
+          <button class="subtab subtab--active" data-subtab="visual">Resumen Visual</button>
+          <button class="subtab" data-subtab="ranking">Ranking de Categorías</button>
+          <button class="subtab" data-subtab="top5">Top 5 Gastos</button>
+        </div>
+
+        <div id="subtabVisual" class="subtab-panel subtab-panel--active">
+          <div class="charts-row">
+            <div class="card card--chart stat-card-chart">
+              <div class="card__body">
+                <h3 class="card__title">Gastos por categoría</h3>
+                <div id="privacyPlaceholderDonaS" class="privacy-placeholder" hidden>Datos ocultos por privacidad</div>
+                <canvas id="chartDonaS" height="260"></canvas>
+              </div>
+            </div>
+            <div class="card card--chart stat-card-chart">
+              <div class="card__body">
+                <h3 class="card__title">Gasto por día</h3>
+                <div id="privacyPlaceholderBarras" class="privacy-placeholder" hidden>Datos ocultos por privacidad</div>
+                <canvas id="chartBarras" height="260"></canvas>
               </div>
             </div>
           </div>
         </div>
 
-        <div class="stats-subtab-pane" id="pane-ranking" role="tabpanel" aria-labelledby="btn-tab-ranking">
-          <div class="stats-section">
-            <div id="statsCategoryBars"></div>
-          </div>
-        </div>
-
-        <div class="stats-subtab-pane" id="pane-top5" role="tabpanel" aria-labelledby="btn-tab-top5">
-          <div class="stats-section">
-            <div id="statsTop5"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div id="tab-categories" class="tab-content">
-      <div class="section-header">
-        <h2>Categorías</h2>
-        <button class="btn-primary-custom" onclick="openAddCategory()"><i class="bi bi-plus-lg"></i> Nuevo</button>
-      </div>
-      <div id="categoriesList" class="row g-2"></div>
-
-      <div class="section-header mt-4">
-        <h2>Cuentas</h2>
-        <div class="d-flex gap-2">
-          <button class="btn-primary-custom" onclick="openAddAccount()"><i class="bi bi-plus-lg"></i> Nuevo</button>
-        </div>
-      </div>
-      <div id="accountsList" class="row g-2"></div>
-    </div>
-
-    <div id="tab-settings" class="tab-content">
-      <div class="section-header">
-        <h2>Configuración</h2>
-      </div>
-
-      <div class="row g-4">
-        <div class="col-lg-6">
-          <div class="settings-card">
-            <h5><i class="bi bi-universal-access"></i> Accesibilidad y Privacidad</h5>
-            
-            <div class="setting-row">
-              <div class="setting-info">
-                <span class="setting-title">Modo Daltónico</span>
-                <span class="setting-desc">Colores seguros y mejoras de accesibilidad (WCAG).</span>
-              </div>
-              <div class="form-check form-switch">
-                <input class="form-check-input" type="checkbox" id="daltonicToggle" onchange="toggleDaltonic()" aria-label="Activar modo daltónico">
-              </div>
-            </div>
-
-            <div class="setting-row">
-              <div class="setting-info">
-                <span class="setting-title">Modo Privacidad</span>
-                <span class="setting-desc">Oculta los montos y gráficos con un solo toque.</span>
-              </div>
-              <div class="form-check form-switch">
-                <input class="form-check-input" type="checkbox" id="settingsPrivacyToggle" onchange="togglePrivacy()" aria-label="Activar modo privacidad">
-              </div>
+        <div id="subtabRanking" class="subtab-panel">
+          <div class="card card--list full-height">
+            <div class="card__body" id="rankingList">
+              <!-- renderizado por JS -->
             </div>
           </div>
+        </div>
 
-          <div class="settings-card">
-            <h5><i class="bi bi-database"></i> Respaldo de datos</h5>
-            <p class="text-muted small mb-3">Descarga un archivo con todos tus movimientos, préstamos, metas, categorías y cuentas. Podrás restaurarlo más adelante con "Importar datos".</p>
-            <div class="d-flex gap-2 flex-wrap">
-              <button class="btn-primary-custom" onclick="exportData()"><i class="bi bi-download"></i> Exportar</button>
-              <button class="btn-primary-custom" onclick="document.getElementById('importFileInput').click()"><i class="bi bi-upload"></i> Importar</button>
-              <input type="file" id="importFileInput" accept="application/json,.json" style="display:none" onchange="importData(event)" />
+        <div id="subtabTop5" class="subtab-panel">
+          <div class="card card--list full-height">
+            <div class="card__body" id="top5List">
+              <!-- renderizado por JS -->
             </div>
           </div>
+        </div>
+      </section>
 
-          <div class="settings-card">
-            <h5><i class="bi bi-exclamation-triangle"></i> Zona de peligro</h5>
-            <p class="text-muted small mb-3">Esta acción borrará todos los movimientos, préstamos y metas. No se puede deshacer.</p>
-            <button class="btn-danger-custom" onclick="resetAllData()">
-              <i class="bi bi-trash"></i> Reiniciar todos los datos
-            </button>
+      <!-- Categorías -->
+      <section id="section-categorias" class="section">
+        <header class="section-header section-header--toolbar">
+          <h2 class="section-title">Categorías</h2>
+          <button id="btnAddCat" class="fab fab--toolbar" title="Nueva categoría">+</button>
+        </header>
+        <div class="card card--categories-admin full-height">
+          <div class="card__body" id="categoriesAdminList">
+            <!-- renderizado por JS -->
           </div>
         </div>
-      </div>
-    </div>
+      </section>
 
-  </main>
-
-  <div class="modal fade" id="movementModal" tabindex="-1">
-    <div class="modal-dialog">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title" id="movementModalTitle">Nuevo Movimiento</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-        </div>
-        <div class="modal-body">
-          <form id="movementForm">
-            <input type="hidden" id="editMovementId" />
-            <div class="mb-3"><label>Fecha</label><input type="date" id="movementDate" class="form-control" required /></div>
-            <div class="mb-3">
-              <label>Categoría</label>
-              <select id="movementCategory" class="form-select" required></select>
-            </div>
-            <div class="mb-3">
-              <label>Monto</label>
-              <input type="number" id="movementAmount" class="form-control" step="0.01" required />
-              <small id="amountFeedback" class="text-muted mt-1 d-block" style="font-size: 12px; font-weight: 500;"></small>
-            </div>
-            <div class="mb-3">
-              <label>Tipo</label>
-              <div>
-                <div class="form-check form-check-inline">
-                  <input class="form-check-input" type="radio" name="movementType" id="typeEgreso" value="egreso" checked />
-                  <label class="form-check-label" for="typeEgreso">Egreso</label>
-                </div>
-                <div class="form-check form-check-inline">
-                  <input class="form-check-input" type="radio" name="movementType" id="typeIngreso" value="ingreso" />
-                  <label class="form-check-label" for="typeIngreso">Ingreso</label>
-                </div>
-              </div>
-            </div>
-            <div class="mb-3"><label>Cuenta</label><select id="movementAccount" class="form-select"><option value="">Sin cuenta</option></select></div>
-            <div class="mb-3"><label>Descripción (opcional)</label><input type="text" id="movementDescription" class="form-control" /></div>
-          </form>
-        </div>
-        <div class="modal-footer">
-          <button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-          <button class="btn btn-primary" id="btn-save-movement" style="background:var(--color-naranja);border:none;" onclick="saveMovement()">Guardar</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal fade" id="splitMovementModal" tabindex="-1">
-    <div class="modal-dialog modal-lg">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">Movimiento Dividido</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-        </div>
-        <div class="modal-body">
-          <form id="splitMovementForm">
-            <div class="row">
-              <div class="col-md-4 mb-3"><label>Fecha</label><input type="date" id="splitDate" class="form-control" required /></div>
-              <div class="col-md-4 mb-3"><label>Monto Total</label><input type="number" id="splitTotalAmount" class="form-control" step="0.01" required oninput="updateSplitTotals()" /></div>
-              <div class="col-md-4 mb-3">
-                <label>Tipo</label>
-                <div>
-                  <div class="form-check form-check-inline">
-                    <input class="form-check-input" type="radio" name="splitType" id="splitTypeEgreso" value="egreso" checked />
-                    <label class="form-check-label" for="splitTypeEgreso">Egreso</label>
-                  </div>
-                  <div class="form-check form-check-inline">
-                    <input class="form-check-input" type="radio" name="splitType" id="splitTypeIngreso" value="ingreso" />
-                    <label class="form-check-label" for="splitTypeIngreso">Ingreso</label>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="row">
-              <div class="col-md-6 mb-3"><label>Cuenta</label><select id="splitAccount" class="form-select"><option value="">Sin cuenta</option></select></div>
-              <div class="col-md-6 mb-3"><label>Descripción general (opcional)</label><input type="text" id="splitDescription" class="form-control" /></div>
-            </div>
-            <hr />
-            <h6>Reparto por categoría</h6>
-            <div id="splitLinesContainer"></div>
-            <button type="button" class="btn-primary-custom mt-2" onclick="addSplitLine()"><i class="bi bi-plus-lg"></i> Agregar línea</button>
-            <div class="mt-3 p-3" style="background:rgba(255,255,255,0.05); border-radius:12px;">
-              <div class="d-flex justify-content-between"><span>Total:</span><span id="splitTotalDisplay">$0.00</span></div>
-              <div class="d-flex justify-content-between"><span>Repartido:</span><span id="splitAssignedDisplay">$0.00</span></div>
-              <div class="d-flex justify-content-between fw-bold"><span>Restante:</span><span id="splitRemainingDisplay">$0.00</span></div>
-            </div>
-          </form>
-        </div>
-        <div class="modal-footer">
-          <button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-          <button class="btn btn-primary" id="splitSaveBtn" style="background:var(--color-naranja);border:none;" onclick="saveSplitMovement()" disabled>Guardar</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal fade" id="redondeoModal" tabindex="-1">
-    <div class="modal-dialog">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">Redondeo / Cuadre entre categorías</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-        </div>
-        <div class="modal-body">
-          <form id="redondeoForm">
-            <div class="mb-3"><label>Fecha</label><input type="date" id="redondeoDate" class="form-control" required /></div>
-            <div class="mb-3"><label>Monto a mover</label><input type="number" id="redondeoAmount" class="form-control" step="0.01" required /></div>
-            <div class="mb-3"><label>Categoría origen (se resta)</label><select id="redondeoCategoriaOrigen" class="form-select" required></select></div>
-            <div class="mb-3"><label>Categoría destino (se suma)</label><select id="redondeoCategoriaDestino" class="form-select" required></select></div>
-            <div class="mb-3"><label>Cuenta (opcional)</label><select id="redondeoAccount" class="form-select"><option value="">Sin cuenta</option></select></div>
-            <div class="mb-2 text-white-50" style="font-size:13px;">
-              <i class="bi bi-info-circle"></i> La descripción de ambos movimientos será siempre <strong>"REDONDEO"</strong>.
-            </div>
-          </form>
-        </div>
-        <div class="modal-footer">
-          <button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-          <button class="btn btn-primary" id="btn-save-redondeo" style="background:var(--color-naranja);border:none;" onclick="saveRedondeo()">Guardar</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal fade" id="intercambioModal" tabindex="-1">
-    <div class="modal-dialog modal-lg">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">Intercambio entre categorías y cuentas</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-        </div>
-        <div class="modal-body">
-          <form id="intercambioForm">
-            <div id="step-1-intercambio" class="intercambio-step active">
-              <h6 class="mb-3 text-naranja">Paso 1: ¿De dónde sale el dinero?</h6>
-              <div class="row">
-                <div class="col-md-6 mb-3"><label>Fecha</label><input type="date" id="intercambioDate" class="form-control" required /></div>
-                <div class="col-md-6 mb-3"><label>Monto</label><input type="number" id="intercambioAmount" class="form-control" step="0.01" required /></div>
-              </div>
-              <div class="mb-3"><label>Categoría A</label><select id="intercambioCatA" class="form-select" required></select></div>
-              <div class="mb-3"><label>Cuenta A</label><select id="intercambioCuentaA" class="form-select" required></select></div>
-            </div>
-
-            <div id="step-2-intercambio" class="intercambio-step">
-              <h6 class="mb-3 text-naranja">Paso 2: ¿A dónde entra el dinero?</h6>
-              <div class="mb-3"><label>Categoría B</label><select id="intercambioCatB" class="form-select" required></select></div>
-              <div class="mb-3"><label>Cuenta B</label><select id="intercambioCuentaB" class="form-select" required></select></div>
-              <div class="mb-3"><label>Descripción (opcional)</label><input type="text" id="intercambioDesc" class="form-control" placeholder="Ej: INTERCAMBIO PC ↔ UNIVERSIDAD" /></div>
-            </div>
-
-            <div id="step-3-intercambio" class="intercambio-step">
-              <h6 class="mb-3 text-naranja">Paso 3: Resumen del intercambio</h6>
-              <div class="alert alert-info" id="intercambioSummaryText">
-              </div>
-              <p class="text-muted small mb-0"><i class="bi bi-info-circle"></i> Se crearán 4 movimientos internos para mantener la consistencia de tus saldos.</p>
-            </div>
-          </form>
-        </div>
-        <div class="modal-footer justify-content-between">
-          <button class="btn btn-secondary" id="btn-intercambio-atras" onclick="prevIntercambioStep()" style="display: none;">Atrás</button>
-          <div>
-            <button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-            <button class="btn btn-primary" id="btn-intercambio-siguiente" onclick="nextIntercambioStep()" style="background:var(--color-naranja);border:none;">Siguiente</button>
-            <button class="btn btn-primary" id="btn-intercambio-guardar" onclick="saveIntercambio()" style="background:var(--color-naranja);border:none; display: none;">Confirmar</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal fade" id="loanModal" tabindex="-1">
-    <div class="modal-dialog">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">Nuevo Préstamo</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-        </div>
-        <div class="modal-body">
-          <form id="loanForm">
-            <div class="mb-2">
-              <label>Tipo de Préstamo</label>
-              <div class="loan-toggle-container">
-                <label class="loan-toggle-btn cobro active" id="btn-loan-cobro">
-                  <input type="radio" name="loanType" id="loanTypeCobro" value="cobro" checked>
-                  <i class="bi bi-arrow-down-left"></i> Me deben (A favor)
+      <!-- Configuración -->
+      <section id="section-configuracion" class="section">
+        <header class="section-header">
+          <h2 class="section-title">Configuración</h2>
+        </header>
+        <div class="card card--settings full-height">
+          <div class="card__body">
+            <div class="settings-group">
+              <h3 class="settings__group-title">Accesibilidad</h3>
+              <div class="setting-row">
+                <label class="setting__label">
+                  <span>Modo Daltónico</span>
+                  <span class="setting__desc">Colores seguros y signos + en positivos</span>
                 </label>
-                <label class="loan-toggle-btn deuda" id="btn-loan-deuda">
-                  <input type="radio" name="loanType" id="loanTypeDeuda" value="deuda">
-                  <i class="bi bi-arrow-up-right"></i> Yo debo (En contra)
+                <label class="toggle">
+                  <input type="checkbox" id="toggleDaltonico" />
+                  <span class="toggle__slider"></span>
                 </label>
               </div>
             </div>
-            <div class="mb-3"><label>Persona</label><input type="text" id="loanPerson" class="form-control" required /></div>
-            <div class="mb-3"><label>Monto</label><input type="number" id="loanAmount" class="form-control" step="0.01" required /></div>
-            <div class="mb-3"><label>Fecha</label><input type="date" id="loanDate" class="form-control" required /></div>
-            <div class="mb-3"><label>Categoría</label>
-              <select id="loanCategory" class="form-select" required>
-                <option value="" disabled selected>Seleccionar categoría</option>
+            <div class="settings-group">
+              <h3 class="settings__group-title">Privacidad</h3>
+              <div class="setting-row">
+                <label class="setting__label">
+                  <span>Modo Privacidad</span>
+                  <span class="setting__desc">Oculta montos y gráficos</span>
+                </label>
+                <label class="toggle">
+                  <input type="checkbox" id="togglePrivacidad" />
+                  <span class="toggle__slider"></span>
+                </label>
+              </div>
+            </div>
+            <div class="settings-group">
+              <h3 class="settings__group-title">Respaldo de datos</h3>
+              <div class="setting-row setting-row--actions">
+                <button class="btn btn--outline" id="btnExportar">Exportar JSON</button>
+                <button class="btn btn--outline" id="btnImportar">Importar JSON</button>
+              </div>
+              <div class="setting-row setting-row--actions">
+                <button class="btn btn--danger" id="btnReiniciar">Reiniciar todos los datos</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ========================================================================
+         MODALES (10 modales del inventario)
+         ======================================================================== -->
+
+    <!-- 1. Movimiento normal -->
+    <dialog id="modalMovimiento" class="modal">
+      <div class="modal__overlay"></div>
+      <div class="modal__panel">
+        <button class="modal__close" id="modalMovClose">✕</button>
+        <h3 class="modal__title">Nuevo movimiento</h3>
+        <form id="formMovimiento" class="modal__form">
+          <div class="form-grid">
+            <div class="form-field">
+              <label class="form__label">Fecha</label>
+              <input type="date" id="movFecha" class="form__input" required />
+            </div>
+            <div class="form-field">
+              <label class="form__label">Tipo</label>
+              <select id="movTipo" class="form__input" required>
+                <option value="egreso">Egreso</option>
+                <option value="ingreso">Ingreso</option>
               </select>
             </div>
-            <div class="mb-3"><label>Cuenta</label><select id="loanAccount" class="form-select" required></select></div>
-            <div class="mb-3"><label>Descripción (opcional)</label><input type="text" id="loanDescription" class="form-control" /></div>
-          </form>
-        </div>
-        <div class="modal-footer">
-          <button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-          <button class="btn btn-primary" id="btn-save-loan" style="background:var(--color-naranja);border:none;" onclick="saveLoan()">Guardar</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal fade" id="payLoanModal" tabindex="-1">
-    <div class="modal-dialog">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">Pagar / Cobrar Préstamo</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-        </div>
-        <div class="modal-body">
-          <p>El dinero se devolverá a la misma categoría de la que salió (<span id="payLoanCategoryLabel"></span>).</p>
-          <p>Selecciona la cuenta por la que entra/sale el dinero:</p>
-          <div class="mb-3"><label>Cuenta</label><select id="payLoanAccount" class="form-select"></select></div>
-          <input type="hidden" id="payLoanId" />
-          <input type="hidden" id="payLoanCategoryId" />
-        </div>
-        <div class="modal-footer">
-          <button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-          <button class="btn btn-primary" style="background:var(--color-naranja);border:none;" onclick="confirmPayLoan()">Confirmar</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal fade" id="editLoanModal" tabindex="-1">
-    <div class="modal-dialog">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">Editar Préstamo</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-        </div>
-        <div class="modal-body">
-          <form id="editLoanForm">
-            <input type="hidden" id="editLoanId" />
-            <div class="mb-3"><label>Persona</label><input type="text" id="editLoanPerson" class="form-control" required /></div>
-            <div class="mb-3"><label>Fecha</label><input type="date" id="editLoanDate" class="form-control" required /></div>
-            <div class="mb-3"><label>Cuenta</label><select id="editLoanAccount" class="form-select" required></select></div>
-            <div class="mb-3"><label>Descripción (opcional)</label><input type="text" id="editLoanDescription" class="form-control" /></div>
-            <div class="mb-2 text-white-50" style="font-size:13px;">
-              <i class="bi bi-info-circle"></i> Monto (<strong id="editLoanAmountLabel"></strong>), tipo (<strong id="editLoanTipoLabel"></strong>) y categoría (<strong id="editLoanCategoryLabel"></strong>) no se pueden modificar.
+            <div class="form-field">
+              <label class="form__label">Categoría</label>
+              <select id="movCategoria" class="form__input form__select-cat" required></select>
             </div>
-          </form>
-        </div>
-        <div class="modal-footer">
-          <button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-          <button class="btn btn-primary" style="background:var(--color-naranja);border:none;" onclick="saveLoanEdit()">Guardar</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal fade" id="goalModal" tabindex="-1">
-    <div class="modal-dialog">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title" id="goalModalTitle">Nueva Meta</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-        </div>
-        <div class="modal-body">
-          <form id="goalForm">
-            <input type="hidden" id="editGoalId" />
-            <div class="mb-3"><label>Nombre</label><input type="text" id="goalName" class="form-control" required /></div>
-            <div class="mb-3"><label>Costo total</label><input type="number" id="goalTotal" class="form-control" step="0.01" required /></div>
-            <div class="mb-3"><label>Categoría ancla (ingresos que descuentan)</label><select id="goalCategory" class="form-select"><option value="">Ninguna</option></select></div>
-          </form>
-        </div>
-        <div class="modal-footer">
-          <button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-          <button class="btn btn-primary" id="btn-save-goal" style="background:var(--color-naranja);border:none;" onclick="saveGoal()">Guardar</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal fade" id="categoryModal" tabindex="-1">
-    <div class="modal-dialog">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title" id="categoryModalTitle">Nueva Categoría</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-        </div>
-        <div class="modal-body">
-          <form id="categoryForm">
-            <div class="mb-3"><label>Nombre</label><input type="text" id="categoryName" class="form-control" required /></div>
-            <div class="mb-3">
-              <label>Presupuesto mensual (opcional)</label>
-              <input type="number" id="categoryBudget" class="form-control" step="0.01" placeholder="Ej: 50" />
-              <small class="text-muted" style="font-size:11px;">Deja en blanco si no quieres límite.</small>
+            <div class="form-field">
+              <label class="form__label">Monto</label>
+              <div class="input-with-suffix">
+                <input type="number" id="movMonto" class="form__input" min="0" step="0.01" required />
+                <span class="input-suffix">$</span>
+              </div>
             </div>
-            <input type="hidden" id="categoryEditId" />
-          </form>
+            <div class="form-field">
+              <label class="form__label">Cuenta</label>
+              <select id="movCuenta" class="form__input">
+                <option value="">Sin cuenta</option>
+              </select>
+            </div>
+            <div class="form-field form-field--full">
+              <label class="form__label">Descripción</label>
+              <input type="text" id="movDescripcion" class="form__input" placeholder="Descripción opcional" />
+            </div>
+          </div>
+          <div class="modal__actions">
+            <button type="button" class="btn btn--outline" id="modalMovCancel">Cancelar</button>
+            <button type="submit" class="btn btn--primary" id="modalMovSave">Guardar</button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+
+    <!-- 2. Movimiento dividido -->
+    <dialog id="modalDividido" class="modal">
+      <div class="modal__overlay"></div>
+      <div class="modal__panel modal__panel--wide">
+        <button class="modal__close" id="modalDivClose">✕</button>
+        <h3 class="modal__title">Movimiento dividido</h3>
+        <form id="formDividido" class="modal__form">
+          <div class="form-grid">
+            <div class="form-field">
+              <label class="form__label">Fecha</label>
+              <input type="date" id="divFecha" class="form__input" required />
+            </div>
+            <div class="form-field">
+              <label class="form__label">Tipo</label>
+              <select id="divTipo" class="form__input" required>
+                <option value="egreso">Egreso</option>
+                <option value="ingreso">Ingreso</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label class="form__label">Monto total</label>
+              <div class="input-with-suffix">
+                <input type="number" id="divMontoTotal" class="form__input" min="0" step="0.01" required />
+                <span class="input-suffix">$</span>
+              </div>
+            </div>
+            <div class="form-field">
+              <label class="form__label">Cuenta</label>
+              <select id="divCuenta" class="form__input">
+                <option value="">Sin cuenta</option>
+              </select>
+            </div>
+            <div class="form-field form-field--full">
+              <label class="form__label">Descripción general</label>
+              <input type="text" id="divDescripcion" class="form__input" placeholder="Descripción del grupo" />
+            </div>
+          </div>
+          <div class="split-lines-header">
+            <strong>Líneas (mínimo 2)</strong>
+            <button type="button" class="btn btn--outline btn--sm" id="btnAddSplitLine">+ Agregar línea</button>
+          </div>
+          <div id="splitLinesContainer" class="split-lines">
+            <!-- líneas dinámicas -->
+          </div>
+          <div class="split-summary">
+            <div class="split-summary__item"><span>Total:</span><span id="splitTotal">0,00$</span></div>
+            <div class="split-summary__item"><span>Repartido:</span><span id="splitRepartido">0,00$</span></div>
+            <div class="split-summary__item split-summary__item--restante"><span>Restante:</span><span id="splitRestante">0,00$</span></div>
+          </div>
+          <div class="modal__actions">
+            <button type="button" class="btn btn--outline" id="modalDivCancel">Cancelar</button>
+            <button type="submit" class="btn btn--primary" id="modalDivSave" disabled>Guardar</button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+
+    <!-- 3. Redondeo -->
+    <dialog id="modalRedondeo" class="modal">
+      <div class="modal__overlay"></div>
+      <div class="modal__panel">
+        <button class="modal__close" id="modalRedClose">✕</button>
+        <h3 class="modal__title">Redondeo entre categorías</h3>
+        <form id="formRedondeo" class="modal__form">
+          <div class="form-grid">
+            <div class="form-field">
+              <label class="form__label">Fecha</label>
+              <input type="date" id="redFecha" class="form__input" required />
+            </div>
+            <div class="form-field">
+              <label class="form__label">Monto a mover</label>
+              <div class="input-with-suffix">
+                <input type="number" id="redMonto" class="form__input" min="0.01" step="0.01" required />
+                <span class="input-suffix">$</span>
+              </div>
+            </div>
+            <div class="form-field">
+              <label class="form__label">Categoría origen</label>
+              <select id="redOrigen" class="form__input form__select-cat" required></select>
+            </div>
+            <div class="form-field">
+              <label class="form__label">Categoría destino</label>
+              <select id="redDestino" class="form__input form__select-cat" required></select>
+            </div>
+            <div class="form-field">
+              <label class="form__label">Cuenta</label>
+              <select id="redCuenta" class="form__input">
+                <option value="">Sin cuenta</option>
+              </select>
+            </div>
+          </div>
+          <div class="modal__actions">
+            <button type="button" class="btn btn--outline" id="modalRedCancel">Cancelar</button>
+            <button type="submit" class="btn btn--primary" id="modalRedSave">Guardar</button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+
+    <!-- 4. Intercambio (3 pasos) -->
+    <dialog id="modalIntercambio" class="modal">
+      <div class="modal__overlay"></div>
+      <div class="modal__panel modal__panel--wide">
+        <button class="modal__close" id="modalIntClose">✕</button>
+        <h3 class="modal__title" id="modalIntTitle">Intercambio entre categorías</h3>
+        <div id="modalIntProgress" class="stepper">
+          <div class="step step--active" data-step="1">1</div>
+          <div class="step" data-step="2">2</div>
+          <div class="step" data-step="3">3</div>
         </div>
-        <div class="modal-footer">
-          <button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-          <button class="btn btn-primary" id="btn-save-category" style="background:var(--color-naranja);border:none;" onclick="saveCategory()">Guardar</button>
+        <form id="formIntercambio" class="modal__form">
+          <!-- Paso 1 -->
+          <div id="intStep1" class="int-step int-step--active">
+            <div class="form-grid">
+              <div class="form-field">
+                <label class="form__label">Fecha</label>
+                <input type="date" id="intFecha" class="form__input" required />
+              </div>
+              <div class="form-field">
+                <label class="form__label">Monto</label>
+                <div class="input-with-suffix">
+                  <input type="number" id="intMonto" class="form__input" min="0.01" step="0.01" required />
+                  <span class="input-suffix">$</span>
+                </div>
+              </div>
+              <div class="form-field">
+                <label class="form__label">Categoría A</label>
+                <select id="intCatA" class="form__input form__select-cat" required></select>
+              </div>
+              <div class="form-field">
+                <label class="form__label">Cuenta A</label>
+                <select id="intCuentaA" class="form__input">
+                  <option value="">Sin cuenta</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <!-- Paso 2 -->
+          <div id="intStep2" class="int-step" hidden>
+            <div class="form-grid">
+              <div class="form-field">
+                <label class="form__label">Categoría B</label>
+                <select id="intCatB" class="form__input form__select-cat" required></select>
+              </div>
+              <div class="form-field">
+                <label class="form__label">Cuenta B</label>
+                <select id="intCuentaB" class="form__input">
+                  <option value="">Sin cuenta</option>
+                </select>
+              </div>
+              <div class="form-field form-field--full">
+                <label class="form__label">Descripción opcional</label>
+                <input type="text" id="intDescripcion" class="form__input" placeholder="Descripción del intercambio" />
+              </div>
+            </div>
+          </div>
+          <!-- Paso 3 -->
+          <div id="intStep3" class="int-step" hidden>
+            <div class="int-summary">
+              <div class="int-summary__row"><span>Categoría A → B</span><span id="intSumMonto">0,00$</span></div>
+              <div class="int-summary__row"><span>Fecha</span><span id="intSumFecha">--</span></div>
+              <div class="int-summary__row"><span>Categoría A</span><span id="intSumCatA">--</span></div>
+              <div class="int-summary__row"><span>Categoría B</span><span id="intSumCatB">--</span></div>
+            </div>
+          </div>
+          <div class="modal__actions" id="intActions">
+            <button type="button" class="btn btn--outline" id="intBtnBack" hidden>Atrás</button>
+            <button type="button" class="btn btn--outline" id="intBtnCancel">Cancelar</button>
+            <button type="button" class="btn btn--primary" id="intBtnNext">Siguiente</button>
+            <button type="submit" class="btn btn--primary" id="intBtnConfirm" hidden>Confirmar</button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+
+    <!-- 5. Préstamo -->
+    <dialog id="modalPrestamo" class="modal">
+      <div class="modal__overlay"></div>
+      <div class="modal__panel">
+        <button class="modal__close" id="modalLoanClose">✕</button>
+        <h3 class="modal__title" id="modalLoanTitle">Nuevo préstamo</h3>
+        <form id="formPrestamo" class="modal__form">
+          <div class="form-grid">
+            <div class="form-field">
+              <label class="form__label">Tipo</label>
+              <select id="loanTipo" class="form__input" required>
+                <option value="me_deben">Me deben (a favor)</option>
+                <option value="yo_debo">Yo debo (en contra)</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label class="form__label">Persona</label>
+              <input type="text" id="loanPersona" class="form__input" required placeholder="Nombre de la persona" />
+            </div>
+            <div class="form-field">
+              <label class="form__label">Monto</label>
+              <div class="input-with-suffix">
+                <input type="number" id="loanMonto" class="form__input" min="0.01" step="0.01" required />
+                <span class="input-suffix">$</span>
+              </div>
+            </div>
+            <div class="form-field">
+              <label class="form__label">Fecha</label>
+              <input type="date" id="loanFecha" class="form__input" required />
+            </div>
+            <div class="form-field">
+              <label class="form__label">Categoría</label>
+              <select id="loanCategoria" class="form__input form__select-cat" required></select>
+            </div>
+            <div class="form-field">
+              <label class="form__label">Cuenta</label>
+              <select id="loanCuenta" class="form__input">
+                <option value="">Sin cuenta</option>
+              </select>
+            </div>
+            <div class="form-field form-field--full">
+              <label class="form__label">Descripción</label>
+              <input type="text" id="loanDescripcion" class="form__input" placeholder="Descripción opcional" />
+            </div>
+          </div>
+          <div class="modal__actions">
+            <button type="button" class="btn btn--outline" id="modalLoanCancel">Cancelar</button>
+            <button type="submit" class="btn btn--primary" id="modalLoanSave">Guardar</button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+
+    <!-- 6. Pagar / Cobrar préstamo -->
+    <dialog id="modalPagarPrestamo" class="modal">
+      <div class="modal__overlay"></div>
+      <div class="modal__panel">
+        <button class="modal__close" id="modalPagarClose">✕</button>
+        <h3 class="modal__title" id="modalPagarTitle">Pagar / Cobrar préstamo</h3>
+        <form id="formPagarPrestamo" class="modal__form">
+          <div class="form-grid">
+            <div class="form-field form-field--full">
+              <label class="form__label">Persona</label>
+              <div class="form__input form__input--static" id="pagarPersona">--</div>
+            </div>
+            <div class="form-field form-field--full">
+              <label class="form__label">Monto pendiente</label>
+              <div class="form__input form__input--static" id="pagarMonto">--</div>
+            </div>
+            <div class="form-field form-field--full">
+              <label class="form__label">Categoría de origen</label>
+              <div class="form__input form__input--static" id="pagarCategoria">--</div>
+            </div>
+            <div class="form-field">
+              <label class="form__label">Fecha de pago</label>
+              <input type="date" id="pagarFecha" class="form__input" required />
+            </div>
+            <div class="form-field">
+              <label class="form__label">Cuenta de pago</label>
+              <select id="pagarCuenta" class="form__input" required></select>
+            </div>
+          </div>
+          <div class="modal__actions">
+            <button type="button" class="btn btn--outline" id="modalPagarCancel">Cancelar</button>
+            <button type="submit" class="btn btn--primary" id="modalPagarSave">Guardar pago</button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+
+    <!-- 7. Editar préstamo -->
+    <dialog id="modalEditarPrestamo" class="modal">
+      <div class="modal__overlay"></div>
+      <div class="modal__panel">
+        <button class="modal__close" id="modalEditLoanClose">✕</button>
+        <h3 class="modal__title">Editar préstamo</h3>
+        <form id="formEditarPrestamo" class="modal__form">
+          <input type="hidden" id="editLoanId" />
+          <div class="form-grid">
+            <div class="form-field form-field--full">
+              <label class="form__label">Persona</label>
+              <input type="text" id="editLoanPersona" class="form__input" required />
+            </div>
+            <div class="form-field form-field--full">
+              <label class="form__label">Fecha</label>
+              <input type="date" id="editLoanFecha" class="form__input" required />
+            </div>
+            <div class="form-field">
+              <label class="form__label">Cuenta</label>
+              <select id="editLoanCuenta" class="form__input"></select>
+            </div>
+            <div class="form-field form-field--full">
+              <label class="form__label">Descripción</label>
+              <input type="text" id="editLoanDescripcion" class="form__input" placeholder="Descripción opcional" />
+            </div>
+            <div class="form-field form-field--readonly">
+              <label class="form__label">Monto</label>
+              <div class="form__input form__input--static" id="editLoanMonto">--</div>
+            </div>
+            <div class="form-field form-field--readonly">
+              <label class="form__label">Tipo</label>
+              <div class="form__input form__input--static" id="editLoanTipo">--</div>
+            </div>
+            <div class="form-field form-field--readonly">
+              <label class="form__label">Categoría</label>
+              <div class="form__input form__input--static" id="editLoanCategoria">--</div>
+            </div>
+          </div>
+          <div class="modal__actions">
+            <button type="button" class="btn btn--outline" id="modalEditLoanCancel">Cancelar</button>
+            <button type="submit" class="btn btn--primary" id="modalEditLoanSave">Guardar</button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+
+    <!-- 8. Meta -->
+    <dialog id="modalMeta" class="modal">
+      <div class="modal__overlay"></div>
+      <div class="modal__panel">
+        <button class="modal__close" id="modalGoalClose">✕</button>
+        <h3 class="modal__title" id="modalGoalTitle">Nueva meta</h3>
+        <form id="formMeta" class="modal__form">
+          <div class="form-grid">
+            <div class="form-field form-field--full">
+              <label class="form__label">Nombre</label>
+              <input type="text" id="goalNombre" class="form__input" required placeholder="Nombre de la meta" />
+            </div>
+            <div class="form-field">
+              <label class="form__label">Costo total</label>
+              <div class="input-with-suffix">
+                <input type="number" id="goalCosto" class="form__input" min="0.01" step="0.01" required />
+                <span class="input-suffix">$</span>
+              </div>
+            </div>
+            <div class="form-field">
+              <label class="form__label">Categoría ancla</label>
+              <select id="goalCategoriaAncla" class="form__input form__select-cat">
+                <option value="">Ninguna</option>
+              </select>
+            </div>
+          </div>
+          <div class="modal__actions">
+            <button type="button" class="btn btn--outline" id="modalGoalCancel">Cancelar</button>
+            <button type="submit" class="btn btn--primary" id="modalGoalSave">Guardar</button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+
+    <!-- 9. Categoría -->
+    <dialog id="modalCategoria" class="modal">
+      <div class="modal__overlay"></div>
+      <div class="modal__panel">
+        <button class="modal__close" id="modalCatClose">✕</button>
+        <h3 class="modal__title" id="modalCatTitle">Nueva categoría</h3>
+        <form id="formCategoria" class="modal__form">
+          <div class="form-grid">
+            <div class="form-field form-field--full">
+              <label class="form__label">Nombre</label>
+              <input type="text" id="catNombre" class="form__input" required placeholder="Nombre de la categoría" />
+            </div>
+            <div class="form-field">
+              <label class="form__label">Presupuesto mensual</label>
+              <div class="input-with-suffix">
+                <input type="number" id="catPresupuesto" class="form__input" min="0" step="0.01" />
+                <span class="input-suffix">$</span>
+              </div>
+            </div>
+          </div>
+          <div class="modal__actions">
+            <button type="button" class="btn btn--outline" id="modalCatCancel">Cancelar</button>
+            <button type="submit" class="btn btn--primary" id="modalCatSave">Guardar</button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+
+    <!-- 10. Cuenta -->
+    <dialog id="modalCuenta" class="modal">
+      <div class="modal__overlay"></div>
+      <div class="modal__panel">
+        <button class="modal__close" id="modalAccClose">✕</button>
+        <h3 class="modal__title" id="modalAccTitle">Nueva cuenta</h3>
+        <form id="formCuenta" class="modal__form">
+          <div class="form-grid">
+            <div class="form-field form-field--full">
+              <label class="form__label">Nombre</label>
+              <input type="text" id="accNombre" class="form__input" required placeholder="Nombre de la cuenta" />
+            </div>
+          </div>
+          <div class="modal__actions">
+            <button type="button" class="btn btn--outline" id="modalAccCancel">Cancelar</button>
+            <button type="submit" class="btn btn--primary" id="modalAccSave">Guardar</button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+
+    <!-- Toast -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Calendario mes/año (overlay simple) -->
+    <div id="calendarOverlay" class="calendar-overlay" hidden>
+      <div class="calendar-panel">
+        <div class="calendar-header">
+          <button id="calYearPrev">‹</button>
+          <span id="calYearLabel">2024</span>
+          <button id="calYearNext">›</button>
+        </div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+        <div class="calendar-actions">
+          <button id="calCancel" class="btn--outline">Cancelar</button>
+          <button id="calOk" class="btn--primary">Aceptar</button>
         </div>
       </div>
     </div>
   </div>
 
-  <div class="modal fade" id="accountModal" tabindex="-1">
-    <div class="modal-dialog">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title" id="accountModalTitle">Nueva Cuenta</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-        </div>
-        <div class="modal-body">
-          <form id="accountForm">
-            <div class="mb-3"><label>Nombre</label><input type="text" id="accountName" class="form-control" required /></div>
-            <input type="hidden" id="accountEditId" />
-          </form>
-        </div>
-        <div class="modal-footer">
-          <button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-          <button class="btn btn-primary" id="btn-save-account" style="background:var(--color-naranja);border:none;" onclick="saveAccount()">Guardar</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="app.js"></script>
-
-  <script src="https://vicel-gd.github.io/vicel-analytics/analytics.js"></script>
-
+  <script>
+    // Inicialización global: Google Identity Services se carga async
+    window.appConfig = { googleClientId: '' };
+  </script>
 </body>
 </html>
