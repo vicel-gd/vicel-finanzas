@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vicel-finanzas-v70'; // <-- Rediseño completo: sistema de diseño consistente
+const CACHE_NAME = 'vicel-finanzas-v71'; // <-- Nueva navegación estilo Instagram: tab bar, drawer, bottom sheet, segmented control
 const urlsToCache = [
   './',
   './index.html',

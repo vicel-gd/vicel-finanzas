@@ -860,9 +860,179 @@ body {
 .modal-footer { border-top: 2px solid #d4d0c0; padding: 16px 28px; }
 
 /* ---------- Scrollbar ---------- */
-::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: var(--color-fondo); }
-::-webkit-scrollbar-thumb { background: var(--color-naranja); border-radius: var(--radius-pill); }
+/* ==========================================================================
+   Nueva navegación estilo Instagram (v70)
+   - Header superior simple
+   - Drawer lateral (menú hamburguesa)
+   - Tab bar inferior con botón "+" centrado
+   - Bottom sheet
+   - Segmented control
+   ========================================================================== */
+
+/* ---------- Header superior ---------- */
+.top-header {
+  position: fixed; top: 0; left: 0; right: 0; height: 56px;
+  background: var(--color-crema); color: var(--color-oscuro);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 var(--sp-md); z-index: 1100; border-bottom: 1px solid var(--color-borde-crema);
+}
+.top-header .btn-hamburguer {
+  background: none; border: none; color: var(--color-oscuro);
+  font-size: 24px; cursor: pointer; padding: var(--sp-xs);
+  display: flex; align-items: center; justify-content: center;
+}
+.top-header-title {
+  font-weight: 700; font-size: 18px; color: var(--color-oscuro);
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.btn-privacy {
+  background: var(--color-naranja); color: #fff; border: none;
+  width: 40px; height: 40px; border-radius: var(--radius-pill);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; cursor: pointer; box-shadow: var(--shadow-sm);
+}
+
+/* ---------- Ajuste de main (sin sidebar fijo) ---------- */
+.main { margin-left: 0 !important; padding-top: 76px; padding-bottom: 90px; }
+
+/* ---------- Drawer lateral (menú hamburguesa) ---------- */
+.drawer {
+  position: fixed; top: 0; left: 0; bottom: 0; width: 280px;
+  background: var(--color-crema); color: var(--color-oscuro);
+  z-index: 1200; transform: translateX(-100%);
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  display: flex; flex-direction: column; box-shadow: var(--shadow-lg);
+}
+.drawer.open { transform: translateX(0); }
+.drawer-header {
+  padding: var(--sp-lg); display: flex; align-items: center; gap: var(--sp-sm);
+  border-bottom: 1px solid var(--color-borde-crema);
+}
+.drawer-brand { display: flex; align-items: center; gap: var(--sp-sm); font-weight: 700; font-size: 18px; color: var(--color-oscuro); }
+.btn-close-drawer {
+  background: none; border: none; color: var(--color-oscuro);
+  font-size: 22px; cursor: pointer; margin-left: auto;
+  padding: var(--sp-xs); border-radius: var(--radius-sm);
+}
+.btn-close-drawer:hover { background: rgba(0,0,0,0.05); }
+.drawer .auth-section { padding: var(--sp-md) var(--sp-lg); border-bottom: 1px solid var(--color-borde-crema); }
+.drawer-nav { flex: 1; padding: var(--sp-md) var(--sp-lg); overflow-y: auto; }
+.drawer-item {
+  display: flex; align-items: center; gap: var(--sp-md);
+  padding: var(--sp-sm) var(--sp-md); border-radius: var(--radius-md);
+  color: var(--color-oscuro); font-weight: 600; font-size: 16px;
+  cursor: pointer; transition: var(--transicion-suave); width: 100%;
+  text-align: left; border: none; background: transparent;
+}
+.drawer-item:hover { background: rgba(0,0,0,0.04); color: var(--color-naranja); }
+.drawer-item i { font-size: 20px; width: 24px; text-align: center; }
+.drawer .logout-container { padding: var(--sp-md) var(--sp-lg); border-top: 1px solid var(--color-borde-crema); }
+
+/* ---------- Tab bar inferior (estilo Instagram) ---------- */
+.bottom-tab-bar {
+  position: fixed; bottom: 0; left: 0; right: 0; height: 72px;
+  background: var(--color-crema); color: var(--color-oscuro);
+  display: flex; align-items: center; justify-content: center;
+  gap: 0; z-index: 1100; border-top: 1px solid var(--color-borde-crema);
+  box-shadow: var(--shadow-sm);
+}
+.tab-bar-item {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 4px; width: 60px; height: 100%;
+  background: transparent; border: none; color: var(--color-texto-secundario);
+  font-size: 11px; font-weight: 600; cursor: pointer;
+  transition: var(--transicion-suave); padding-top: 6px;
+}
+.tab-bar-item i { font-size: 22px; margin-bottom: 2px; }
+.tab-bar-item.active { color: var(--color-naranja); }
+.tab-bar-item.active i { color: var(--color-naranja); }
+
+.tab-bar-add {
+  position: absolute; top: -14px; width: 56px; height: 56px;
+  background: var(--color-naranja); color: #fff; border: none;
+  border-radius: var(--radius-pill); font-size: 24px;
+  cursor: pointer; box-shadow: var(--shadow-lg);
+  transition: var(--transicion-suave); z-index: 1101;
+  display: flex; align-items: center; justify-content: center;
+}
+.tab-bar-add:hover { background: var(--color-naranja-hover); transform: scale(1.05); }
+.tab-bar-add:active { transform: scale(0.95); }
+
+/* ---------- Bottom sheet ---------- */
+.bottom-sheet-overlay {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.4); z-index: 1300; backdrop-filter: blur(2px);
+  opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+}
+.bottom-sheet-overlay.active { opacity: 1; pointer-events: auto; }
+.bottom-sheet {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: var(--color-crema); color: var(--color-oscuro);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  z-index: 1301; max-height: 75vh; display: flex; flex-direction: column;
+  transform: translateY(100%); transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.bottom-sheet.open { transform: translateY(0); }
+.bottom-sheet-handle {
+  width: 36px; height: 4px; background: var(--color-texto-secundario);
+  border-radius: var(--radius-pill); margin: 12px auto;
+}
+.bottom-sheet-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: var(--sp-md) var(--sp-lg); border-bottom: 1px solid var(--color-borde-crema);
+}
+.bottom-sheet-title { font-weight: 700; font-size: 20px; color: var(--color-oscuro); text-transform: uppercase; }
+.btn-close-bottom-sheet {
+  background: none; border: none; color: var(--color-oscuro);
+  font-size: 22px; cursor: pointer; padding: var(--sp-xs);
+}
+.bottom-sheet-content {
+  padding: var(--sp-lg); overflow-y: auto; flex: 1;
+}
+.bottom-sheet-option {
+  display: flex; align-items: center; gap: var(--sp-md);
+  padding: var(--sp-md) var(--sp-lg); border-radius: var(--radius-lg);
+  color: var(--color-oscuro); font-weight: 600; font-size: 17px;
+  cursor: pointer; transition: var(--transicion-suave); margin-bottom: var(--sp-sm);
+  text-align: left; border: none; background: transparent;
+  width: 100;
+}
+.bottom-sheet-option:hover { background: rgba(226,120,31,0.1); color: var(--color-naranja); }
+.bottom-sheet-option i { font-size: 22px; width: 28px; text-align: center; color: var(--color-naranja); }
+
+/* ---------- Segmented control ---------- */
+.segmented-control {
+  display: flex; gap: var(--sp-xs); margin-bottom: var(--sp-lg);
+  background: rgba(0,0,0,0.08); padding: 4px; border-radius: var(--radius-lg);
+}
+.segment-btn {
+  flex: 1; padding: var(--sp-sm) var(--sp-md);
+  background: transparent; border: none; border-radius: var(--radius-md);
+  color: var(--color-texto-secundario); font-weight: 600; font-size: 14px;
+  cursor: pointer; transition: var(--transicion-suave); text-transform: uppercase;
+}
+.segment-btn.active {
+  background: var(--color-crema); color: var(--color-naranja);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ---------- Vistas del segmented control ---------- */
+.dashboard-view { display: none; }
+.dashboard-view.active { display: block; }
+
+/* ---------- Ocultar elementos de navegación antigua ---------- */
+.sidebar, .rail, .mobile-dock, .menu-toggle { display: none !important; }
+
+/* ---------- Responsive: ocultar drawer en móvil pequeño si no está abierto ---------- */
+@media (max-width: 576px) {
+  .top-header { padding: 0 var(--sp-sm); }
+  .bottom-tab-bar { height: 64px; }
+  .tab-bar-item { width: 50px; font-size: 10px; }
+  .tab-bar-item i { font-size: 20px; }
+  .tab-bar-add { width: 48px; height: 48px; top: -10px; font-size: 20px; }
+  .bottom-sheet-option { padding: var(--sp-md); font-size: 16px; }
+  .main { padding-top: 64px; padding-bottom: 80px; }
+}
 
 /* ---------- Responsive: tableta (máx. 992px) ---------- */
 @media (max-width: 992px) {

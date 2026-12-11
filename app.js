@@ -2810,6 +2810,205 @@
         });
       });
     }
+
+  // ===== Nueva navegación estilo Instagram =====
+
+  // Botón hamburguesa: abrir/cerrar drawer
+  const btnHamburguer = document.getElementById('btnHamburguer');
+  const btnCloseDrawer = document.getElementById('btnCloseDrawer');
+  const drawer = document.getElementById('drawer');
+  const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+  if (btnHamburguer) {
+    btnHamburguer.addEventListener('click', () => {
+      drawer.classList.add('open');
+      sidebarOverlay.classList.add('active');
+    });
+  }
+
+  if (btnCloseDrawer) {
+    btnCloseDrawer.addEventListener('click', closeDrawer);
+  }
+
+  if (sidebarOverlay) {
+    sidebarOverlay.addEventListener('click', closeDrawer);
+  }
+
+  function closeDrawer() {
+    if (drawer) drawer.classList.remove('open');
+    if (sidebarOverlay) sidebarOverlay.classList.remove('active');
+  }
+
+  // Cambiar pestaña del tab bar inferior
+  window.switchBottomTab = function(tab) {
+    // Remover activo de todos los items del tab bar
+    document.querySelectorAll('.bottom-tab-bar .tab-bar-item').forEach(b => b.classList.remove('active'));
+    const activeItem = document.querySelector(`.bottom-tab-bar .tab-bar-item[data-tab="${tab}"]`);
+    if (activeItem) activeItem.classList.add('active');
+
+    // Ocultar todas las secciones
+    document.querySelectorAll('.main > .tab-content').forEach(el => el.classList.remove('active'));
+
+    // Mostrar la sección seleccionada
+    const targetTab = document.getElementById(`tab-${tab}`);
+    if (targetTab) {
+      targetTab.classList.add('active');
+    }
+
+    // Cerrar drawer si está abierto
+    closeDrawer();
+
+    // Refrescar según pestaña
+    if (tab === 'dashboard') {
+      refreshDashboard();
+      setDashboardView('dashboard');
+    } else if (tab === 'stats') {
+      refreshStats();
+    }
+
+    // Cerrar bottom sheet si está abierto
+    closeBottomSheet();
+  };
+
+  // Segmented control: cambiar vista dentro de Resumen
+  window.setDashboardView = function(view) {
+    document.querySelectorAll('.segment-btn').forEach(b => b.classList.remove('active'));
+    const activeBtn = document.querySelector(`.segment-btn[data-view="${view}"]`);
+    if (activeBtn) activeBtn.classList.add('active');
+
+    document.querySelectorAll('.dashboard-view').forEach(v => v.classList.remove('active'));
+    const targetView = document.getElementById(`view-${view}`);
+    if (targetView) {
+      targetView.classList.add('active');
+    }
+
+    // Cerrar bottom sheet
+    closeBottomSheet();
+
+    // Refrescar contenido según vista
+    if (view === 'goals') {
+      refreshDashboard();
+      renderGoalsDashboard();
+    } else if (view === 'stats') {
+      refreshStats();
+      renderStatsDashboard();
+    }
+  };
+
+  // Abrir bottom sheet según la pestaña activa
+  window.openBottomSheet = function() {
+    const sheet = document.getElementById('bottomSheet');
+    const overlay = document.getElementById('bottomSheetOverlay');
+    const content = document.getElementById('bottomSheetContent');
+    const title = document.getElementById('bottomSheetTitle');
+
+    if (!sheet || !overlay || !content) return;
+
+    // Determinar pestaña activa
+    let activeTab = 'dashboard';
+    const activeItem = document.querySelector('.bottom-tab-bar .tab-bar-item.active');
+    if (activeItem && activeItem.dataset.tab) {
+      activeTab = activeItem.dataset.tab;
+    }
+
+    // Configurar título y opciones según pestaña
+    if (activeTab === 'dashboard') {
+      title.textContent = 'Agregar';
+      content.innerHTML = `
+        <button class="bottom-sheet-option" onclick="closeBottomSheet(); openAddMovement();">
+          <i class="bi bi-plus-lg"></i> Movimiento
+        </button>
+        <button class="bottom-sheet-option" onclick="closeBottomSheet(); openAddGoal();">
+          <i class="bi bi-bullseye"></i> Meta
+        </button>
+      `;
+    } else if (activeTab === 'movements') {
+      title.textContent = 'Nuevo Movimiento';
+      content.innerHTML = `
+        <button class="bottom-sheet-option" onclick="closeBottomSheet(); openAddMovement();">
+          <i class="bi bi-plus-lg"></i> Movimiento simple
+        </button>
+        <button class="bottom-sheet-option" onclick="closeBottomSheet(); openAddSplitMovement();">
+          <i class="bi bi-distribute-horizontal"></i> Dividido
+        </button>
+        <button class="bottom-sheet-option" onclick="closeBottomSheet(); openAddRedondeo();">
+          <i class="bi bi-arrow-left-right"></i> Redondeo
+        </button>
+        <button class="bottom-sheet-option" onclick="closeBottomSheet(); openAddIntercambio();">
+          <i class="bi bi-shuffle"></i> Intercambio
+        </button>
+      `;
+    } else if (activeTab === 'loans') {
+      title.textContent = 'Nuevo Préstamo';
+      content.innerHTML = `
+        <button class="bottom-sheet-option" onclick="closeBottomSheet(); openAddLoan();">
+          <i class="bi bi-cash-stack"></i> Préstamo
+        </button>
+      `;
+    }
+
+    overlay.classList.add('active');
+    sheet.classList.add('open');
+  };
+
+  // Cerrar bottom sheet
+  window.closeBottomSheet = function() {
+    const sheet = document.getElementById('bottomSheet');
+    const overlay = document.getElementById('bottomSheetOverlay');
+    if (sheet) sheet.classList.remove('open');
+    if (overlay) overlay.classList.remove('active');
+  };
+
+  // Drawer items: Categorías y Configuración
+  document.querySelectorAll('.drawer-item').forEach(item => {
+    item.addEventListener('click', () => {
+      const tab = item.dataset.tab;
+      if (!tab) return;
+      document.querySelectorAll('.bottom-tab-bar .tab-bar-item').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.main > .tab-content').forEach(el => el.classList.remove('active'));
+      const targetTab = document.getElementById(`tab-${tab}`);
+      if (targetTab) targetTab.classList.add('active');
+      closeDrawer();
+      closeBottomSheet();
+      if (tab === 'categories') {
+        // Las categorías se renderizan al abrir la sección
+      }
+    });
+  });
+
+  // Inicializar: mostrar Resumen por defecto
+  window.addEventListener('load', () => {
+    switchBottomTab('dashboard');
+  });
+
+  // Renderizar metas dentro del dashboard (segmented control)
+  async function renderGoalsDashboard() {
+    await refreshGoals();
+    const source = document.getElementById('goalsList');
+    const dest = document.getElementById('goalsListDashboard');
+    if (source && dest) {
+      dest.innerHTML = source.innerHTML;
+    }
+  }
+
+  // Renderizar estadísticas dentro del dashboard (segmented control)
+  async function renderStatsDashboard() {
+    await refreshStats();
+    // Copiar tarjetas de stats
+    const sourceCards = document.querySelector('.stats-cards');
+    const destCards = document.getElementById('statsCardsDashboard');
+    if (sourceCards && destCards) {
+      destCards.innerHTML = sourceCards.innerHTML;
+    }
+    // Copiar comparación
+    const sourceComp = document.getElementById('statsComparison');
+    const destComp = document.getElementById('statsComparisonDashboard');
+    if (sourceComp && destComp) {
+      destComp.innerHTML = sourceComp.innerHTML;
+      destComp.className = sourceComp.className;
+    }
+  }
+
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./service-worker.js')
