@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vicel-finanzas-v69'; // <-- Actualizado a v69 (navegación móvil: dock inferior píldora crema con íconos distribuidos, círculo naranja en activo, header crema con logo centrado, fondo oscuro en contenido)
+const CACHE_NAME = 'vicel-finanzas-v46'; // <-- Actualizado a v46 (separación CSS/JS)
 const urlsToCache = [
   './',
   './index.html',
