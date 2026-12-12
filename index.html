@@ -37,66 +37,193 @@
     <button class="btn-landing-outline" id="btnTrialLanding">Iniciar prueba</button>
   </div>
 
-  <button class="privacy-toggle-btn" id="privacyToggle" onclick="togglePrivacy()" title="Ocultar números" aria-label="Ocultar números" type="button">
-    <i class="bi bi-eye-fill"></i>
-  </button>
-
   <div class="overlay" id="sidebarOverlay"></div>
 
-  <!-- Drawer lateral (menú hamburguesa) -->
-  <aside class="drawer" id="drawer">
-    <div class="drawer-header">
-      <button class="btn-close-drawer" id="btnCloseDrawer" aria-label="Cerrar menú">
-        <i class="bi bi-x-lg"></i>
+  <!-- ================== HEADER SUPERIOR (CREMA) ================== -->
+  <header class="top-header" id="topHeader">
+    <div class="header-left">
+      <button class="btn-eye" id="btnEye" onclick="togglePrivacy()" title="Ocultar montos" aria-label="Ocultar montos">
+        <i class="bi bi-eye-fill eye-icon"></i>
       </button>
-      <div class="drawer-brand">
-        <img src="logo-vicel.png" alt="VICEL" class="logo-sidebar" />
-        <span>VICEL Finanzas</span>
-      </div>
     </div>
-    <div id="authSection">
-      <div id="authStatusIndicator" style="display:none;">
-        <div class="auth-status"><i class="bi bi-check-circle-fill"></i> Sesión iniciada</div>
-        <div class="sync-pill" id="syncPill">Conectado a Drive</div>
-      </div>
-      <div id="authButtons">
-        <button class="btn-google-login" onclick="loginWithGoogle()">
-          <i class="bi bi-google"></i> Iniciar sesión
+    <div class="header-center">
+      <img src="logo-vicel.png" alt="VICEL" class="header-logo-img" />
+    </div>
+    <div class="header-right">
+      <div class="plus-wrapper" id="plusWrapper">
+        <button class="btn-add" id="btnAdd" onclick="handlePlusClick(event)" title="Agregar" aria-label="Agregar">
+          <i class="bi bi-plus plus-icon"></i>
         </button>
       </div>
     </div>
-    <nav class="drawer-nav">
-      <button class="drawer-item" data-tab="categories"><i class="bi bi-tags"></i> Categorías</button>
-      <button class="drawer-item" data-tab="settings"><i class="bi bi-gear"></i> Configuración</button>
+  </header>
+
+  <!-- ================== RAIL LATERAL (PC) - PÍLDORAS CREMA ================== -->
+  <aside class="rail" id="rail">
+    <nav class="rail-nav">
+      <button class="rail-btn active" data-tab="dashboard" aria-label="Resumen" title="Resumen">
+        <span class="rail-icon-wrap"><i class="bi bi-house-door rail-icon"></i></span>
+        <span class="rail-label">Resumen</span>
+      </button>
+      <button class="rail-btn" data-tab="movements" aria-label="Movimientos" title="Movimientos">
+        <span class="rail-icon-wrap"><i class="bi bi-list-ul rail-icon"></i></span>
+        <span class="rail-label">Movimientos</span>
+      </button>
+      <button class="rail-btn" data-tab="loans" aria-label="Préstamos" title="Préstamos">
+        <span class="rail-icon-wrap"><i class="bi bi-cash-stack rail-icon"></i></span>
+        <span class="rail-label">Préstamos</span>
+      </button>
+      <button class="rail-btn" data-tab="goals" aria-label="Metas" title="Metas">
+        <span class="rail-icon-wrap"><i class="bi bi-bullseye rail-icon"></i></span>
+        <span class="rail-label">Metas</span>
+      </button>
+      <button class="rail-btn" data-tab="stats" aria-label="Estadísticas" title="Estadísticas">
+        <span class="rail-icon-wrap"><i class="bi bi-bar-chart-line rail-icon"></i></span>
+        <span class="rail-label">Estadísticas</span>
+      </button>
+      <button class="rail-btn" data-tab="categories" aria-label="Categorías" title="Categorías">
+        <span class="rail-icon-wrap"><i class="bi bi-tags rail-icon"></i></span>
+        <span class="rail-label">Categorías</span>
+      </button>
+      <button class="rail-btn" data-tab="settings" aria-label="Configuración" title="Configuración">
+        <span class="rail-icon-wrap"><i class="bi bi-gear rail-icon"></i></span>
+        <span class="rail-label">Configuración</span>
+      </button>
     </nav>
-    <div class="logout-container" id="logoutContainer" style="display:none;">
-      <button class="btn-google-logout" onclick="logout()">Cerrar sesión</button>
+    <div class="rail-bottom">
+      <button class="rail-btn rail-home" id="railHomeBtn" aria-label="Inicio" title="Inicio" onclick="selectTab('dashboard'); closeProfileSheetIfOpen();">
+        <span class="rail-icon-wrap"><i class="bi bi-house-fill"></i></span>
+      </button>
+      <button class="rail-btn rail-profile" id="railProfileBtn" aria-label="Cuenta y Ajustes" title="Cuenta y Ajustes" onclick="toggleProfileSheet(event)">
+        <div class="rail-avatar-wrap">
+          <div class="rail-avatar" id="railAvatar">
+            <span class="rail-initials" id="railInitials">OS</span>
+          </div>
+        </div>
+      </button>
     </div>
   </aside>
 
-  <!-- Header superior simple -->
+  <!-- ================== DOCK INFERIOR (MÓVIL) ================== -->
+  <div class="mobile-dock" id="mobileDock">
+    <nav class="dock-nav" aria-label="Navegación principal">
+      <button class="dock-btn active" data-tab="dashboard" aria-label="Resumen" title="Resumen">
+        <span class="dock-icon-wrap active"><i class="bi bi-house-door dock-icon"></i></span>
+      </button>
+      <button class="dock-btn" data-tab="movements" aria-label="Movimientos" title="Movimientos">
+        <span class="dock-icon-wrap"><i class="bi bi-list-ul dock-icon"></i></span>
+      </button>
+      <button class="dock-btn" data-tab="loans" aria-label="Préstamos" title="Préstamos">
+        <span class="dock-icon-wrap"><i class="bi bi-cash-stack dock-icon"></i></span>
+      </button>
+      <button class="dock-btn" data-tab="goals" aria-label="Metas" title="Metas">
+        <span class="dock-icon-wrap"><i class="bi bi-bullseye dock-icon"></i></span>
+      </button>
+      <button class="dock-btn" data-tab="stats" aria-label="Estadísticas" title="Estadísticas">
+        <span class="dock-icon-wrap"><i class="bi bi-bar-chart-line dock-icon"></i></span>
+      </button>
+      <button class="dock-btn" data-tab="categories" aria-label="Categorías" title="Categorías">
+        <span class="dock-icon-wrap"><i class="bi bi-tags dock-icon"></i></span>
+      </button>
+      <button class="dock-btn" data-tab="settings" aria-label="Configuración" title="Configuración">
+        <span class="dock-icon-wrap"><i class="bi bi-gear dock-icon"></i></span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ================== SHEET DE PERFIL ================== -->
+  <div class="profile-overlay" id="profileOverlay" onclick="toggleProfileSheet(event)">
+    <div class="profile-sheet" id="profileSheet" onclick="event.stopPropagation()">
+      <div class="profile-header">
+        <div class="profile-user">
+          <div class="profile-avatar-wrap">
+            <div class="profile-avatar" id="profileAvatar">
+              <span class="profile-initials" id="profileInitials">OS</span>
+            </div>
+          </div>
+          <div class="profile-info">
+            <p class="profile-name" id="profileName">Usuario</p>
+            <p class="profile-status" id="profileStatus">Sesión iniciada</p>
+          </div>
+          <button class="profile-drive-btn" id="profileDriveBtn" onclick="toggleDriveSyncUI()">
+            <span class="drive-text">✓ Drive OK</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="profile-actions">
+        <button class="profile-action-btn" onclick="openProfileEditor(); toggleProfileSheet(event);">
+          <span class="action-label">Editar perfil (Nombre y Foto)</span>
+          <span class="action-arrow">→</span>
+        </button>
+        <button class="profile-action-btn" onclick="selectTab('categories'); toggleProfileSheet(event);">
+          <span class="action-label">Categorías</span>
+          <span class="action-arrow">→</span>
+        </button>
+        <button class="profile-action-btn" onclick="selectTab('settings'); toggleProfileSheet(event);">
+          <span class="action-label">Configuración</span>
+          <span class="action-arrow">→</span>
+        </button>
+      </div>
+
+      <div class="profile-logout">
+        <button class="profile-logout-btn" onclick="logout(); toggleProfileSheet(event);">Cerrar sesión</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================== POPOVER DEL BOTÓN + ================== -->
+  <div class="plus-backdrop" id="plusBackdrop" onclick="closePlusPopover()"></div>
+  <div class="plus-popover" id="plusPopover" onclick="event.stopPropagation()">
+    <p class="popover-title">Tipo de operación</p>
+    <button class="popover-item" onclick="openAddMovement(); closePlusPopover();">
+      <span class="popover-icon-wrap">
+        <i class="bi bi-plus-circle popover-icon"></i>
+      </span>
+      <span>Movimiento normal</span>
+    </button>
+    <button class="popover-item" onclick="openAddSplitMovement(); closePlusPopover();">
+      <span class="popover-icon-wrap">
+        <i class="bi bi-distribute-horizontal popover-icon"></i>
+      </span>
+      <span>Divido</span>
+    </button>
+    <button class="popover-item" onclick="openAddRedondeo(); closePlusPopover();">
+      <span class="popover-icon-wrap">
+        <i class="bi bi-arrow-repeat popover-icon"></i>
+      </span>
+      <span>Redondeo</span>
+    </button>
+    <button class="popover-item" onclick="openAddIntercambio(); closePlusPopover();">
+      <span class="popover-icon-wrap">
+        <i class="bi bi-shuffle popover-icon"></i>
+      </span>
+      <span>Intercambio</span>
+    </button>
+  </div>
+
   <header class="top-header" id="topHeader">
-    <button class="btn-hamburguer" id="btnHamburguer" aria-label="Abrir menú" type="button">
-      <i class="bi bi-list"></i>
-    </button>
-    <div class="top-header-title" id="topHeaderTitle">Resumen</div>
-    <button class="btn-privacy" id="btnPrivacyHeader" aria-label="Modo privacidad" type="button" onclick="togglePrivacy()">
-      <i class="bi bi-eye-fill"></i>
-    </button>
+    <div class="header-left">
+      <button class="btn-eye" id="btnEye" onclick="togglePrivacy()" title="Ocultar montos" aria-label="Ocultar montos">
+        <i class="bi bi-eye-fill eye-icon"></i>
+      </button>
+    </div>
+    <div class="header-center">
+      <img src="logo-vicel.png" alt="VICEL" class="header-logo-img" />
+    </div>
+    <div class="header-right">
+      <div class="plus-wrapper" id="plusWrapper">
+        <button class="btn-add" id="btnAdd" onclick="handlePlusClick(event)" title="Agregar" aria-label="Agregar">
+          <i class="bi bi-plus plus-icon"></i>
+        </button>
+      </div>
+    </div>
   </header>
 
   <main class="main" id="mainContent" style="display:none;">
 
     <div id="tab-dashboard" class="tab-content active">
       <h1 class="page-title">RESUMEN</h1>
-      <!-- Segmented control: Resumen / Metas / Estadísticas -->
-      <div class="segmented-control" id="segmentedDashboard">
-        <button class="segment-btn active" data-view="dashboard" onclick="setDashboardView('dashboard')">Resumen</button>
-        <button class="segment-btn" data-view="goals" onclick="setDashboardView('goals')">Metas</button>
-        <button class="segment-btn" data-view="stats" onclick="setDashboardView('stats')">Estadísticas</button>
-      </div>
-      <!-- Vistas del segmented control -->
-      <div id="view-dashboard" class="dashboard-view active">
       <div class="summary-grid">
         <div class="category-list" id="categoryList"></div>
         <div class="balance-cards">
@@ -137,48 +264,7 @@
       </div>
     </div>
 
-    <!-- Vista: Metas (dentro del segmented control de Resumen) -->
-    <div id="view-goals" class="dashboard-view" style="display:none;">
-      <div class="section-header">
-        <h2>Metas</h2>
-        <button class="btn-primary-custom" onclick="openAddGoal()"><i class="bi bi-plus-lg"></i> Nueva meta</button>
-      </div>
-      <div class="row g-4" id="goalsListDashboard"></div>
-    </div>
-
-    <!-- Vista: Estadísticas (dentro del segmented control de Resumen) -->
-    <div id="view-stats" class="dashboard-view" style="display:none;">
-      <div class="section-header">
-        <h2>Estadísticas</h2>
-        <div class="stats-month-nav">
-          <button type="button" onclick="changeStatsMonth(-1)" title="Mes anterior" aria-label="Mes anterior"><i class="bi bi-chevron-left"></i></button>
-          <span class="stats-month-label" id="statsMonthLabelDashboard">—</span>
-          <button type="button" onclick="changeStatsMonth(1)" title="Mes siguiente" aria-label="Mes siguiente"><i class="bi bi-chevron-right"></i></button>
-        </div>
-      </div>
-      <div class="stats-comparison neutral" id="statsComparisonDashboard">
-        <i class="bi bi-info-circle"></i> Cargando comparación...
-      </div>
-      <div class="stats-cards" id="statsCardsDashboard"></div>
-      <div class="stats-chart-row">
-        <div class="stats-chart-container">
-          <div class="stats-chart-title">Gastos por categoría</div>
-          <div class="stats-chart-canvas">
-            <canvas id="statsChartDonaDashboard"></canvas>
-          </div>
-        </div>
-        <div class="stats-chart-container">
-          <div class="stats-chart-title">Gastos por día del mes</div>
-          <div class="stats-chart-canvas">
-            <canvas id="statsChartDiasDashboard"></canvas>
-          </div>
-        </div>
-      </div>
-    </div>
-
-  </div>
-
-  <div id="tab-movements" class="tab-content">
+    <div id="tab-movements" class="tab-content">
       <div class="section-header">
         <h2>Movimientos</h2>
         <div class="d-flex gap-2 align-items-center flex-wrap">
@@ -445,41 +531,6 @@
     </div>
 
   </main>
-
-  <!-- Tab bar inferior (estilo Instagram) -->
-  <nav class="bottom-tab-bar" id="bottomTabBar">
-    <button class="tab-bar-item active" data-tab="dashboard" onclick="switchBottomTab('dashboard')" aria-label="Resumen">
-      <i class="bi bi-house-door-fill"></i>
-      <span>Resumen</span>
-    </button>
-    <button class="tab-bar-item" data-tab="movements" onclick="switchBottomTab('movements')" aria-label="Movimientos">
-      <i class="bi bi-list-ul"></i>
-      <span>Movimientos</span>
-    </button>
-    <!-- Botón "+" centrado -->
-    <button class="tab-bar-add" id="btnAddCenter" onclick="openBottomSheet()" aria-label="Agregar">
-      <i class="bi bi-plus-lg"></i>
-    </button>
-    <button class="tab-bar-item" data-tab="loans" onclick="switchBottomTab('loans')" aria-label="Préstamos">
-      <i class="bi bi-cash-stack"></i>
-      <span>Préstamos</span>
-    </button>
-  </nav>
-
-  <!-- Bottom sheet para agregar movimiento / préstamo / meta -->
-  <div class="bottom-sheet-overlay" id="bottomSheetOverlay" onclick="closeBottomSheet()"></div>
-  <div class="bottom-sheet" id="bottomSheet">
-    <div class="bottom-sheet-handle"></div>
-    <div class="bottom-sheet-header">
-      <h3 class="bottom-sheet-title" id="bottomSheetTitle">Agregar</h3>
-      <button class="btn-close-bottom-sheet" onclick="closeBottomSheet()" aria-label="Cerrar">
-        <i class="bi bi-x-lg"></i>
-      </button>
-    </div>
-    <div class="bottom-sheet-content" id="bottomSheetContent">
-      <!-- Opciones se inyectan por JS según la pestaña activa -->
-    </div>
-  </div>
 
   <div class="modal fade" id="movementModal" tabindex="-1">
     <div class="modal-dialog">

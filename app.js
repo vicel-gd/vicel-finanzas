@@ -203,15 +203,21 @@
     }
 
     function updatePrivacyButton() {
-      const btn = document.getElementById('privacyToggle');
+      const btn = document.getElementById('btnEye');
       if (!btn) return;
+      const eyeSvg = `
+        <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      `;
+      const eyeSlashSvg = `
+        <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+      `;
       if (privacyMode) {
-        btn.innerHTML = '<i class="bi bi-eye-slash-fill"></i>';
+        btn.innerHTML = eyeSlashSvg;
         btn.title = 'Mostrar números';
         btn.setAttribute('aria-label', 'Mostrar números');
         btn.classList.add('active');
       } else {
-        btn.innerHTML = '<i class="bi bi-eye-fill"></i>';
+        btn.innerHTML = eyeSvg;
         btn.title = 'Ocultar números';
         btn.setAttribute('aria-label', 'Ocultar números');
         btn.classList.remove('active');
@@ -429,10 +435,6 @@
     let syncDebounceTimer = null;
     let isGoogleSession = false;
 
-    const authButtons = document.getElementById('authButtons');
-    const authStatusIndicator = document.getElementById('authStatusIndicator');
-    const syncPill = document.getElementById('syncPill');
-    const logoutContainer = document.getElementById('logoutContainer');
     const landingPage = document.getElementById('landingPage');
     const mainContent = document.getElementById('mainContent');
 
@@ -444,8 +446,8 @@
     function showLanding() {
       landingPage.classList.remove('hidden');
       mainContent.style.display = 'none';
-      document.getElementById('sidebar').classList.remove('open');
-      document.getElementById('sidebarOverlay').classList.remove('active');
+      document.getElementById('profileOverlay')?.classList.remove('active');
+      document.getElementById('plusPopover')?.classList.remove('visible');
     }
     function initGoogleAuth() {
       try {
@@ -488,15 +490,20 @@
       showLanding();
     }
     function updateAuthUI(loggedIn) {
+      const authButtons = document.getElementById('authButtons');
+      const authStatusIndicator = document.getElementById('authStatusIndicator');
+      const logoutContainer = document.getElementById('logoutContainer');
+      const syncPill = document.getElementById('syncPill');
+
       if (loggedIn) {
-        authButtons.style.display = 'none';
-        authStatusIndicator.style.display = 'block';
-        logoutContainer.style.display = 'flex';
-        syncPill.textContent = 'Conectado a Drive';
+        if (authButtons) authButtons.style.display = 'none';
+        if (authStatusIndicator) authStatusIndicator.style.display = 'block';
+        if (logoutContainer) logoutContainer.style.display = 'flex';
+        if (syncPill) syncPill.textContent = 'Conectado a Drive';
       } else {
-        authButtons.style.display = 'block';
-        authStatusIndicator.style.display = 'none';
-        logoutContainer.style.display = 'none';
+        if (authButtons) authButtons.style.display = 'block';
+        if (authStatusIndicator) authStatusIndicator.style.display = 'none';
+        if (logoutContainer) logoutContainer.style.display = 'none';
       }
     }
 
@@ -630,14 +637,19 @@
         const loanSearchInput = document.getElementById('loanSearchPerson');
         if (loanSearchInput) loanSearchInput.addEventListener('input', refreshLoans);
 
-        document.getElementById('menuToggle').addEventListener('click', () => {
-          document.getElementById('sidebar').classList.toggle('open');
-          document.getElementById('sidebarOverlay').classList.toggle('active');
-        });
-        document.getElementById('sidebarOverlay').addEventListener('click', () => {
-          document.getElementById('sidebar').classList.remove('open');
-          document.getElementById('sidebarOverlay').classList.remove('active');
-        });
+        const menuToggle = document.getElementById('menuToggle');
+        const sidebarEl = document.getElementById('sidebar');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+        if (menuToggle && sidebarEl && sidebarOverlay) {
+          menuToggle.addEventListener('click', () => {
+            sidebarEl.classList.toggle('open');
+            sidebarOverlay.classList.toggle('active');
+          });
+          sidebarOverlay.addEventListener('click', () => {
+            sidebarEl.classList.remove('open');
+            sidebarOverlay.classList.remove('active');
+          });
+        }
 
         document.querySelectorAll('#statsTabs button').forEach(tabBtn => {
           tabBtn.addEventListener('click', (e) => {
@@ -2792,222 +2804,205 @@
         });
       }
     }
-    function setupTabs() {
-      document.querySelectorAll('.sidebar .nav .nav-item').forEach(btn => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('.sidebar .nav .nav-item').forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-          const tab = btn.dataset.tab;
-          document.querySelectorAll('.main > .tab-content').forEach(el => el.classList.remove('active'));
-          const targetTab = document.getElementById(`tab-${tab}`);
-          if (targetTab) {
-            targetTab.classList.add('active');
-          }
-          if (tab === 'dashboard') refreshDashboard();
-          else if (tab === 'stats') refreshStats();
-          document.getElementById('sidebar').classList.remove('open');
-          document.getElementById('sidebarOverlay').classList.remove('active');
-        });
+
+    function openAddMenuSelector() {
+      const existing = document.getElementById('addMenuModal');
+      if (existing) existing.remove();
+      const menuHtml = `
+        <div class="modal fade" id="addMenuModal" tabindex="-1">
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title">Agregar movimiento</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+              </div>
+              <div class="modal-body">
+                <div class="list-group">
+                  <button type="button" class="list-group-item list-group-item-action" onclick="openAddMovement(); bootstrap.Modal.getInstance(document.getElementById('addMenuModal')).hide();">
+                    <i class="bi bi-plus-circle"></i> Movimiento normal
+                  </button>
+                  <button type="button" class="list-group-item list-group-item-action" onclick="openAddSplitMovement(); bootstrap.Modal.getInstance(document.getElementById('addMenuModal')).hide();">
+                    <i class="bi bi-distribute-horizontal"></i> Dividido
+                  </button>
+                  <button type="button" class="list-group-item list-group-item-action" onclick="openAddRedondeo(); bootstrap.Modal.getInstance(document.getElementById('addMenuModal')).hide();">
+                    <i class="bi bi-arrow-left-right"></i> Redondeo
+                  </button>
+                  <button type="button" class="list-group-item list-group-item-action" onclick="openAddIntercambio(); bootstrap.Modal.getInstance(document.getElementById('addMenuModal')).hide();">
+                    <i class="bi bi-shuffle"></i> Intercambio
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      document.body.insertAdjacentHTML('beforeend', menuHtml);
+      const modal = new bootstrap.Modal(document.getElementById('addMenuModal'));
+      modal.show();
+      document.getElementById('addMenuModal').addEventListener('hidden.bs.modal', () => {
+        document.getElementById('addMenuModal').remove();
       });
     }
 
-  // ===== Nueva navegación estilo Instagram =====
+    function setupTabs() {
+      const btnAdd = document.getElementById('btnAdd');
+      const btnEye = document.getElementById('btnEye');
+      const plusPopover = document.getElementById('plusPopover');
+      const plusBackdrop = document.getElementById('plusBackdrop');
+      const plusWrapper = document.getElementById('plusWrapper');
 
-  // Botón hamburguesa: abrir/cerrar drawer
-  const btnHamburguer = document.getElementById('btnHamburguer');
-  const btnCloseDrawer = document.getElementById('btnCloseDrawer');
-  const drawer = document.getElementById('drawer');
-  const sidebarOverlay = document.getElementById('sidebarOverlay');
+      // Todas las pestañas: rail (desktop) + dock (móvil)
+      const allTabs = [
+        ...document.querySelectorAll('.rail-btn[data-tab]'),
+        ...document.querySelectorAll('.dock-btn[data-tab]')
+      ];
 
-  if (btnHamburguer) {
-    btnHamburguer.addEventListener('click', () => {
-      drawer.classList.add('open');
-      sidebarOverlay.classList.add('active');
-    });
-  }
+      function updateHeader(tab) {
+        // Mostrar/ocultar botón + según pestaña (oculto en Estadísticas, Categorías, Configuración)
+        if (btnAdd && plusWrapper) {
+          if (tab === 'dashboard' || tab === 'movements' || tab === 'loans' || tab === 'goals') {
+            plusWrapper.classList.remove('hidden');
+          } else {
+            plusWrapper.classList.add('hidden');
+          }
+        }
 
-  if (btnCloseDrawer) {
-    btnCloseDrawer.addEventListener('click', closeDrawer);
-  }
-
-  if (sidebarOverlay) {
-    sidebarOverlay.addEventListener('click', closeDrawer);
-  }
-
-  function closeDrawer() {
-    if (drawer) drawer.classList.remove('open');
-    if (sidebarOverlay) sidebarOverlay.classList.remove('active');
-  }
-
-  // Cambiar pestaña del tab bar inferior
-  window.switchBottomTab = function(tab) {
-    // Remover activo de todos los items del tab bar
-    document.querySelectorAll('.bottom-tab-bar .tab-bar-item').forEach(b => b.classList.remove('active'));
-    const activeItem = document.querySelector(`.bottom-tab-bar .tab-bar-item[data-tab="${tab}"]`);
-    if (activeItem) activeItem.classList.add('active');
-
-    // Ocultar todas las secciones
-    document.querySelectorAll('.main > .tab-content').forEach(el => el.classList.remove('active'));
-
-    // Mostrar la sección seleccionada
-    const targetTab = document.getElementById(`tab-${tab}`);
-    if (targetTab) {
-      targetTab.classList.add('active');
-    }
-
-    // Cerrar drawer si está abierto
-    closeDrawer();
-
-    // Refrescar según pestaña
-    if (tab === 'dashboard') {
-      refreshDashboard();
-      setDashboardView('dashboard');
-    } else if (tab === 'stats') {
-      refreshStats();
-    }
-
-    // Cerrar bottom sheet si está abierto
-    closeBottomSheet();
-  };
-
-  // Segmented control: cambiar vista dentro de Resumen
-  window.setDashboardView = function(view) {
-    document.querySelectorAll('.segment-btn').forEach(b => b.classList.remove('active'));
-    const activeBtn = document.querySelector(`.segment-btn[data-view="${view}"]`);
-    if (activeBtn) activeBtn.classList.add('active');
-
-    document.querySelectorAll('.dashboard-view').forEach(v => v.classList.remove('active'));
-    const targetView = document.getElementById(`view-${view}`);
-    if (targetView) {
-      targetView.classList.add('active');
-    }
-
-    // Cerrar bottom sheet
-    closeBottomSheet();
-
-    // Refrescar contenido según vista
-    if (view === 'goals') {
-      refreshDashboard();
-      renderGoalsDashboard();
-    } else if (view === 'stats') {
-      refreshStats();
-      renderStatsDashboard();
-    }
-  };
-
-  // Abrir bottom sheet según la pestaña activa
-  window.openBottomSheet = function() {
-    const sheet = document.getElementById('bottomSheet');
-    const overlay = document.getElementById('bottomSheetOverlay');
-    const content = document.getElementById('bottomSheetContent');
-    const title = document.getElementById('bottomSheetTitle');
-
-    if (!sheet || !overlay || !content) return;
-
-    // Determinar pestaña activa
-    let activeTab = 'dashboard';
-    const activeItem = document.querySelector('.bottom-tab-bar .tab-bar-item.active');
-    if (activeItem && activeItem.dataset.tab) {
-      activeTab = activeItem.dataset.tab;
-    }
-
-    // Configurar título y opciones según pestaña
-    if (activeTab === 'dashboard') {
-      title.textContent = 'Agregar';
-      content.innerHTML = `
-        <button class="bottom-sheet-option" onclick="closeBottomSheet(); openAddMovement();">
-          <i class="bi bi-plus-lg"></i> Movimiento
-        </button>
-        <button class="bottom-sheet-option" onclick="closeBottomSheet(); openAddGoal();">
-          <i class="bi bi-bullseye"></i> Meta
-        </button>
-      `;
-    } else if (activeTab === 'movements') {
-      title.textContent = 'Nuevo Movimiento';
-      content.innerHTML = `
-        <button class="bottom-sheet-option" onclick="closeBottomSheet(); openAddMovement();">
-          <i class="bi bi-plus-lg"></i> Movimiento simple
-        </button>
-        <button class="bottom-sheet-option" onclick="closeBottomSheet(); openAddSplitMovement();">
-          <i class="bi bi-distribute-horizontal"></i> Dividido
-        </button>
-        <button class="bottom-sheet-option" onclick="closeBottomSheet(); openAddRedondeo();">
-          <i class="bi bi-arrow-left-right"></i> Redondeo
-        </button>
-        <button class="bottom-sheet-option" onclick="closeBottomSheet(); openAddIntercambio();">
-          <i class="bi bi-shuffle"></i> Intercambio
-        </button>
-      `;
-    } else if (activeTab === 'loans') {
-      title.textContent = 'Nuevo Préstamo';
-      content.innerHTML = `
-        <button class="bottom-sheet-option" onclick="closeBottomSheet(); openAddLoan();">
-          <i class="bi bi-cash-stack"></i> Préstamo
-        </button>
-      `;
-    }
-
-    overlay.classList.add('active');
-    sheet.classList.add('open');
-  };
-
-  // Cerrar bottom sheet
-  window.closeBottomSheet = function() {
-    const sheet = document.getElementById('bottomSheet');
-    const overlay = document.getElementById('bottomSheetOverlay');
-    if (sheet) sheet.classList.remove('open');
-    if (overlay) overlay.classList.remove('active');
-  };
-
-  // Drawer items: Categorías y Configuración
-  document.querySelectorAll('.drawer-item').forEach(item => {
-    item.addEventListener('click', () => {
-      const tab = item.dataset.tab;
-      if (!tab) return;
-      document.querySelectorAll('.bottom-tab-bar .tab-bar-item').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.main > .tab-content').forEach(el => el.classList.remove('active'));
-      const targetTab = document.getElementById(`tab-${tab}`);
-      if (targetTab) targetTab.classList.add('active');
-      closeDrawer();
-      closeBottomSheet();
-      if (tab === 'categories') {
-        // Las categorías se renderizan al abrir la sección
+        closePlusPopover();
       }
-    });
-  });
 
-  // Inicializar: mostrar Resumen por defecto
-  window.addEventListener('load', () => {
-    switchBottomTab('dashboard');
-  });
+      window.selectTab = function(tab) {
+        // Cerrar sheet de perfil si está abierto
+        document.getElementById('profileOverlay')?.classList.remove('active');
 
-  // Renderizar metas dentro del dashboard (segmented control)
-  async function renderGoalsDashboard() {
-    await refreshGoals();
-    const source = document.getElementById('goalsList');
-    const dest = document.getElementById('goalsListDashboard');
-    if (source && dest) {
-      dest.innerHTML = source.innerHTML;
-    }
-  }
+        // Remover active de todas las pestañas (rail y dock)
+        allTabs.forEach(btn => btn.classList.remove('active'));
 
-  // Renderizar estadísticas dentro del dashboard (segmented control)
-  async function renderStatsDashboard() {
-    await refreshStats();
-    // Copiar tarjetas de stats
-    const sourceCards = document.querySelector('.stats-cards');
-    const destCards = document.getElementById('statsCardsDashboard');
-    if (sourceCards && destCards) {
-      destCards.innerHTML = sourceCards.innerHTML;
+        // Agregar active a la pestaña seleccionada en rail y dock
+        const railBtn = document.querySelector(`.rail-btn[data-tab="${tab}"]`);
+        const dockBtn = document.querySelector(`.dock-btn[data-tab="${tab}"]`);
+        if (railBtn) railBtn.classList.add('active');
+        if (dockBtn) dockBtn.classList.add('active');
+
+        updateHeader(tab);
+
+        // Cambiar contenido
+        document.querySelectorAll('.main > .tab-content').forEach(el => el.classList.remove('active'));
+        const targetTab = document.getElementById(`tab-${tab}`);
+        if (targetTab) {
+          targetTab.classList.add('active');
+        }
+
+        // Refrescar según pestaña
+        if (tab === 'dashboard') refreshDashboard();
+        else if (tab === 'stats') refreshStats();
+
+        closePlusPopover();
+      };
+
+      // Inicializar: pestaña activa (dashboard por defecto)
+      const activeTab = document.querySelector('.rail-btn.active, .dock-btn.active');
+      if (activeTab) {
+        updateHeader(activeTab.dataset.tab);
+      } else {
+        selectTab('dashboard');
+      }
+
+      // Event listeners para pestañas del rail
+      document.querySelectorAll('.rail-btn[data-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.tab;
+          selectTab(tab);
+        });
+      });
+
+      // Event listeners para pestañas del dock
+      document.querySelectorAll('.dock-btn[data-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.tab;
+          selectTab(tab);
+        });
+      });
+
+      // Botón + contextual
+      if (btnAdd) {
+        btnAdd.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const activeTab = document.querySelector('.rail-btn.active, .dock-btn.active');
+          const tab = activeTab ? activeTab.dataset.tab : 'dashboard';
+          if (tab === 'dashboard' || tab === 'movements') {
+            // Toggle popover de tipos de operación
+            if (plusPopover.classList.contains('visible')) {
+              closePlusPopover();
+            } else {
+              plusPopover.classList.add('visible');
+              plusBackdrop.classList.add('visible');
+              const rect = btnAdd.getBoundingClientRect();
+              plusPopover.style.top = (rect.bottom + 8) + 'px';
+              plusPopover.style.right = (window.innerWidth - rect.right + 12) + 'px';
+            }
+          } else if (tab === 'loans') {
+            closePlusPopover();
+            openAddLoan();
+          } else if (tab === 'goals') {
+            closePlusPopover();
+            openAddGoal();
+          }
+        });
+      }
+
+      // Botón ojo (modo privacidad)
+      if (btnEye) {
+        btnEye.addEventListener('click', (e) => {
+          e.stopPropagation();
+          togglePrivacy();
+        });
+      }
+
+      // Cerrar popover al hacer clic fuera
+      document.addEventListener('click', (e) => {
+        if (!plusPopover.contains(e.target) && !btnAdd?.contains(e.target) && !plusBackdrop?.contains(e.target)) {
+          closePlusPopover();
+        }
+      });
     }
-    // Copiar comparación
-    const sourceComp = document.getElementById('statsComparison');
-    const destComp = document.getElementById('statsComparisonDashboard');
-    if (sourceComp && destComp) {
-      destComp.innerHTML = sourceComp.innerHTML;
-      destComp.className = sourceComp.className;
+
+    function closePlusPopover() {
+      const popover = document.getElementById('plusPopover');
+      const backdrop = document.getElementById('plusBackdrop');
+      if (popover) popover.classList.remove('visible');
+      if (backdrop) backdrop.classList.remove('visible');
     }
-  }
+
+    function closeProfileSheetIfOpen() {
+      const overlay = document.getElementById('profileOverlay');
+      if (overlay) overlay.classList.remove('active');
+    }
+
+    function toggleProfileSheet(e) {
+      if (e) e.stopPropagation();
+      const overlay = document.getElementById('profileOverlay');
+      if (overlay) overlay.classList.toggle('active');
+      closePlusPopover();
+    }
+
+    function toggleDriveSyncUI() {
+      const btn = document.getElementById('profileDriveBtn');
+      const text = document.getElementById('driveText') || btn?.querySelector('.drive-text');
+      // Alternar estado visual simple
+      const isConnected = btn && !btn.classList.contains('disconnected');
+      if (isConnected) {
+        btn.classList.add('disconnected');
+        if (text) text.textContent = 'Drive Off';
+      } else {
+        btn.classList.remove('disconnected');
+        if (text) text.textContent = '✓ Drive OK';
+      }
+    }
+
+    function openProfileEditor() {
+      document.getElementById('profileOverlay')?.classList.remove('active');
+      alert('La edición de perfil se configura desde la sección Configuración.');
+    }
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
